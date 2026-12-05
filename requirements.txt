@@ -12,3 +12,4 @@ semanticscholar==0.8.4
 requests==2.32.3 
 numpy==1.24.4 
 tenacity==8.5.0
+sentence-transformers==6.3.0

@@ -48,7 +48,6 @@ flowchart LR
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pip install sentence-transformers  # 程式有用到，但尚未列在 requirements.txt
 ```
 
 複製環境變數範本並填值（`.env` 已被 `.gitignore` 排除）：
