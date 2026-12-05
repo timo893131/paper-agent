@@ -62,6 +62,12 @@ services:
         condition: service_healthy
     ports:
       - "8501:8501"
+    healthcheck:
+      # Without this, `compose up --wait` returns before Streamlit is listening.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
   ollama:
     image: ollama/ollama:latest
