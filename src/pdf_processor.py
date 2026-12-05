@@ -1,7 +1,7 @@
 import fitz
 import hashlib
 from openai import OpenAI
-from .config import get_openai_client
+from .config import get_openai_client, get_chat_model
 import streamlit as st
 
 class PDFProcessor:
@@ -50,12 +50,11 @@ class PDFProcessor:
         prompt = f"Please check if the following paragraph is likely to be a valid research abstract.\nRespond only 'yes' or 'no'.\n\n{text}"
         try:
             result = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=get_chat_model(),
                 messages=[
                     {"role": "system", "content": "You are an expert in academic writing."},
                     {"role": "user", "content": prompt}
-                ],
-                temperature=0.0
+                ]
             )
             return "yes" in result.choices[0].message.content.lower()
         except Exception:

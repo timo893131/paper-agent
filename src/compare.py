@@ -5,7 +5,7 @@ import tenacity
 import logging
 import hashlib
 from openai import OpenAI
-from .config import get_openai_client
+from .config import get_openai_client, get_chat_model, get_local_embedding_model
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 class PaperComparator:
     def __init__(self):
         self.client = get_openai_client()
-        self.embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
+        self.embedding_model = SentenceTransformer(get_local_embedding_model())
         self.embedding_cache = {}
 
     @tenacity.retry(wait=tenacity.wait_exponential(multiplier=1, min=4, max=10), stop=tenacity.stop_after_attempt(3))
@@ -29,7 +29,7 @@ class PaperComparator:
         Returns:
             str: Formatted comparison with similarities, differences, and insights in English.
         """
-        # Generate embeddings for semantic similarity using all-MiniLM-L6-v2
+        # Generate embeddings for semantic similarity using the local sentence-transformers model
         abs1_key = hashlib.md5(abstract1.encode()).hexdigest()
         abs2_key = hashlib.md5(abstract2.encode()).hexdigest()
         emb1 = self.embedding_cache.get(abs1_key)
@@ -64,12 +64,11 @@ class PaperComparator:
         """
         try:
             result = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=get_chat_model(),
                 messages=[
                     {"role": "system", "content": "You are a paper comparison expert, skilled at analyzing semantic differences and similarities in abstracts."},
                     {"role": "user", "content": prompt}
-                ],
-                temperature=0.3
+                ]
             )
             comparison = result.choices[0].message.content.strip()
         except Exception as e:
