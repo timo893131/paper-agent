@@ -35,7 +35,7 @@ class PaperComparator:
         emb1 = self.embedding_cache.get(abs1_key)
         emb2 = self.embedding_cache.get(abs2_key)
         try:
-            if not emb1 or not emb2:
+            if emb1 is None or emb2 is None:
                 embeddings = self.embedding_model.encode([abstract1[:8192], abstract2[:8192]], show_progress_bar=False)
                 emb1 = embeddings[0]
                 emb2 = embeddings[1]

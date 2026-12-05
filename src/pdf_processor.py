@@ -28,13 +28,16 @@ class PDFProcessor:
         lowered = full_text.lower()
         if "abstract" in lowered:
             idx = lowered.find("abstract")
-            rest = full_text[idx + len("abstract"):].strip()
-            after = rest.split("\n", 1)
-            if len(after) > 1 and after[1].strip():
-                candidate = after[1].strip().split("\n\n")[0].strip()
-                if self.is_valid_abstract(candidate):
-                    abstract = candidate
-                    abstract_source = "header"
+            rest = full_text[idx + len("abstract"):]
+            # "Abstract" alone on its line (optionally with ":" or a dash): the body starts
+            # on the next line. Otherwise the body starts on the same line ("Abstract: We ...").
+            header_rest, _, next_lines = rest.partition("\n")
+            punctuation = " \t:.-\u2014\u2013"
+            body = next_lines if not header_rest.strip(punctuation) else rest.lstrip(punctuation)
+            candidate = body.strip().split("\n\n")[0].strip()
+            if candidate and self.is_valid_abstract(candidate):
+                abstract = candidate
+                abstract_source = "header"
         if not abstract:
             candidate = "\n".join([l for l in lines[1:15] if not l.lower().startswith(("keywords", "introduction"))])
             if self.is_valid_abstract(candidate):

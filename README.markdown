@@ -1,5 +1,7 @@
 # LLM Paper Assistant
 
+[![tests](https://github.com/timo893131/paper-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/timo893131/paper-agent/actions/workflows/tests.yml)
+
 用自然語言搜尋 arXiv／Semantic Scholar、上傳本地 PDF，並以向量檢索加 LLM 比較論文摘要的 Streamlit RAG 助手。
 
 ## 功能
@@ -10,6 +12,15 @@
 - **語意檢索**：以 sentence-transformers 產生向量並存入 ChromaDB，跨資料庫論文與本地 PDF 搜尋（`src/vector_store.py`）。
 - **摘要比較**：先算兩篇摘要的向量相似度，再交給 LLM 產生相同點、差異、重點的結構化比較（`src/compare.py`）。
 - **PDF 匯出**：以 ReportLab 匯出比較報告與摘要（`src/ui.py`）。
+
+指令範例：
+
+```text
+search arxiv for retrieval augmented generation
+search semantic scholar for vision transformer max 5 results last 30 days
+比較 arxiv 第2篇與本地第1篇
+本地論文清單
+```
 
 ## 架構
 
@@ -48,7 +59,6 @@ flowchart LR
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pip install sentence-transformers  # 程式有用到，但尚未列在 requirements.txt
 ```
 
 複製環境變數範本並填值（`.env` 已被 `.gitignore` 排除）：
@@ -72,11 +82,13 @@ cp .env.example .env
 streamlit run streamlit_app.py
 ```
 
-開啟 http://localhost:8501。ChromaDB 會在執行時寫入 `./chroma_db/`，這個資料夾不進版控。
+開啟 http://localhost:8501。第一次啟動會從 Hugging Face 下載 `all-MiniLM-L6-v2`（約 90 MB）。ChromaDB 會在執行時寫入 `./chroma_db/`，這個資料夾不進版控。
+
+若想先手動建立資料庫與資料表，可執行 `python script/init_db.py`（讀取同一份 `.env`）。
 
 ## 測試
 
-單元測試不需要 API key、網路或資料庫：OpenAI client、arXiv 請求與 sentence-transformers 都以 mock 取代。
+單元測試不需要 API key、網路或資料庫：OpenAI client、arXiv／Semantic Scholar 請求與 sentence-transformers 都以 mock 取代。GitHub Actions 會在每次 push 到 main 和每個 PR 執行（`.github/workflows/tests.yml`），不需設定任何 secret。
 
 ```bash
 pip install -r requirements-dev.txt
@@ -87,10 +99,27 @@ pytest
 | --- | --- |
 | `tests/test_config.py` | 模型名稱的預設值與環境變數覆寫 |
 | `tests/test_pdf_processor.py` | 檔案雜湊去重、PDF 標題與摘要擷取 |
-| `tests/test_compare.py` | 比較報告格式（相似度分數與 LLM 輸出） |
-| `tests/test_web_search.py` | arXiv Atom feed 解析 |
+| `tests/test_compare.py` | 比較報告格式、重複比較時沿用快取向量 |
+| `tests/test_web_search.py` | arXiv Atom feed 解析、Semantic Scholar 缺摘要的資料 |
+| `tests/test_nlp.py` | 解析 LLM 回傳的 JSON（含 code fence） |
 
-自我評估文件：[docs/Self_Assessment.markdown](docs/Self_Assessment.markdown)
+## 設計取捨
+
+- **檢索用本地 embedding，LLM 只用在需要語言理解的地方**：向量檢索與相似度分數由 sentence-transformers 在本機計算，不花 API 費用。OpenAI 只負責意圖解析、摘要驗證與產生比較說明。
+- **中繼資料與向量分開存**：PostgreSQL 存標題、摘要與 `file_hash`。去重靠資料庫的 `UNIQUE` 約束加 `ON CONFLICT DO NOTHING`，而不是只靠程式判斷。ChromaDB 只存向量。
+- **外部服務失敗時降級而不中斷**：arXiv、Semantic Scholar 與 OpenAI 呼叫以 `tenacity` 指數退避重試。摘要驗證失敗時退回關鍵字規則；比較生成失敗時仍回傳相似度分數與錯誤說明。
+- **模型可替換**：模型名稱集中在 `src/config.py`，以環境變數切換，換模型不用改程式。
+- **測試與外部服務隔離**：測試以 mock 取代所有外部呼叫，CI 不需要 API key。
+
+## 已知限制
+
+- 本地 PDF 以整份全文建成單一向量，沒有切塊。`all-MiniLM-L6-v2` 只讀前 256 個 token，長論文的檢索主要依據開頭內容。
+- 搜尋紀錄存在 `MemoryManager` 的記憶體中，Streamlit 每次互動都會重建。因此「比較剛剛的搜尋結果」時，系統會用上次的關鍵字重新搜尋。
+- 意圖判斷先用關鍵字規則，再讓 LLM 抽取參數；不在規則內的說法會被判為未知指令。
+- 匯出 PDF 使用 Helvetica，中文會顯示為空白。
+- `file_hash` 用 MD5，只用於去重，不作安全用途。
+
+自我評估文件（2025 年撰寫）：[docs/Self_Assessment.markdown](docs/Self_Assessment.markdown)
 
 ## 詳細說明（Detailed documentation）
 
