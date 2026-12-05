@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv==0.11.32
+      - run: uv sync --frozen --all-extras
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv==0.11.32
+      - run: uv sync --frozen --all-extras
+      # No secrets: every provider test talks to a mock HTTP transport.
+      - run: uv run --frozen pytest -v
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack (LLM_PROVIDER=fake)
+        run: docker compose up --build --detach --wait
+      - name: Health, readiness and a streamed chat
+        run: |
+          curl -fsS localhost:8000/health
+          curl -fsS localhost:8000/health/ready | tee ready.json
+          grep -q '"status":"ok"' ready.json
+          curl -fsSN -X POST localhost:8000/v1/chat \
+            -H 'content-type: application/json' \
+            -d '{"messages":[{"role":"user","content":"ping"}]}' | tee chat.txt
+          grep -q '^event: done' chat.txt
+          curl -fsS -o /dev/null localhost:8501
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
+        if: always()
+
+  legacy:
+    # The 2025 version, kept for comparison; its tests still run against its own pins.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: legacy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+      - run: pytest -v

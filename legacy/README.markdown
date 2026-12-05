@@ -1,6 +1,7 @@
-# LLM Paper Assistant
+# LLM Paper Assistant（2025 版，保留對照）
 
-[![tests](https://github.com/timo893131/paper-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/timo893131/paper-agent/actions/workflows/tests.yml)
+> 這是第一版的程式碼，僅保留作為對照，不再開發。新版在 repo 根目錄，見 [../README.md](../README.md)。以下指令都在 `legacy/` 目錄內執行。
+
 
 用自然語言搜尋 arXiv／Semantic Scholar、上傳本地 PDF，並以向量檢索加 LLM 比較論文摘要的 Streamlit RAG 助手。
 
@@ -88,7 +89,7 @@ streamlit run streamlit_app.py
 
 ## 測試
 
-單元測試不需要 API key、網路或資料庫：OpenAI client、arXiv／Semantic Scholar 請求與 sentence-transformers 都以 mock 取代。GitHub Actions 會在每次 push 到 main 和每個 PR 執行（`.github/workflows/tests.yml`），不需設定任何 secret。
+單元測試不需要 API key、網路或資料庫：OpenAI client、arXiv／Semantic Scholar 請求與 sentence-transformers 都以 mock 取代。GitHub Actions 會在每次 push 到 main 和每個 PR 執行（`.github/workflows/ci.yml` 的 `legacy` job），不需設定任何 secret。
 
 ```bash
 pip install -r requirements-dev.txt
