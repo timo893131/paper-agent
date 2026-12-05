@@ -1,7 +1,7 @@
 import json
 import re
 from openai import OpenAI
-from .config import get_openai_client
+from .config import get_openai_client, get_chat_model, get_embedding_model
 import numpy as np
 import streamlit as st
 import tenacity
@@ -61,12 +61,11 @@ class NLPProcessor:
         """
         try:
             result = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=get_chat_model(),
                 messages=[
                     {"role": "system", "content": "你是一個語意理解助手，能從自然語言中找出要比較的論文編號。"},
                     {"role": "user", "content": prompt}
-                ],
-                temperature=0.1
+                ]
             )
             content = result.choices[0].message.content.strip()
             json_data = json.loads(content)
@@ -85,12 +84,11 @@ class NLPProcessor:
         prompt = f"使用者輸入：'{user_command}'\n請從中擷取比較的主題或關鍵詞（例如 'transformer'），若無明確主題則回傳空字串，僅輸出主題詞，不要加說明或句號。"
         try:
             result = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=get_chat_model(),
                 messages=[
                     {"role": "system", "content": "你是一個擅長從句子中提取主題的語意分析員。"},
                     {"role": "user", "content": prompt}
-                ],
-                temperature=0.2
+                ]
             )
             topic = result.choices[0].message.content.strip()
             return topic if topic else ""
@@ -108,12 +106,11 @@ class NLPProcessor:
         """
         try:
             result = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=get_chat_model(),
                 messages=[
                     {"role": "system", "content": "你是一個擅長從句子中提取主題的語意分析員。"},
                     {"role": "user", "content": prompt}
-                ],
-                temperature=0.2
+                ]
             )
             keywords = result.choices[0].message.content.strip()
             exclude_words = {'arxiv', 'semantic', 'scholar', 'query', 'search', '查詢', '查'}
@@ -147,7 +144,7 @@ class NLPProcessor:
         keyword = self.extract_arxiv_keywords(user_command)
         try:
             response = self.client.embeddings.create(
-                model="text-embedding-3-small",
+                model=get_embedding_model(),
                 input=user_command
             )
             embedding = response.data[0].embedding

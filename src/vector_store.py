@@ -4,6 +4,7 @@ import numpy as np
 import os
 import streamlit as st
 from .database import Database
+from .config import get_local_embedding_model
 import hashlib
 
 class VectorStore:
@@ -12,7 +13,7 @@ class VectorStore:
         # Initialize ChromaDB client with persistent storage
         self.chroma_client = chromadb.PersistentClient(path="./chroma_db")
         self.embedding_function = embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name="all-MiniLM-L6-v2"
+            model_name=get_local_embedding_model()
         )
         # Create or get collection
         self.collection = self.chroma_client.get_or_create_collection(

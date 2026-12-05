@@ -3,7 +3,12 @@
 
 # Papers directory (PDFs)
 papers/*
-!papers/.gitkeep  # Optional: Keep empty directory structure
+# Optional: keep the empty directory structure
+!papers/.gitkeep
+
+# Vector stores generated at runtime (ChromaDB)
+chroma_db/
+chroma_store/
 
 # Python
 __pycache__/
@@ -14,6 +19,7 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+.pytest_cache/
 
 # Virtual environments
 venv/
@@ -37,5 +43,6 @@ env/
 
 # macOS
 .DS_Store
-#pdf
+
+# PDF
 *.pdf
