@@ -1,12 +1,16 @@
-# scripts/init_db.py
+# script/init_db.py
+# Creates the database named by DB_NAME (if missing) and the papers table.
+# Optional: the app also creates the table on startup (src/database.py).
 
 import os
 import psycopg2
+from psycopg2 import sql
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
 from dotenv import load_dotenv
 
 load_dotenv()
 
+db_name = os.getenv("DB_NAME", "llm_papers")
 db_params = {
     "host": os.getenv("DB_HOST"),
     "port": os.getenv("DB_PORT"),
@@ -19,19 +23,18 @@ conn = psycopg2.connect(dbname="postgres", **db_params)
 conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
 cur = conn.cursor()
 
-cur.execute("SELECT 1 FROM pg_database WHERE datname = 'llm_papers'")
-exists = cur.fetchone()
-if not exists:
-    cur.execute("CREATE DATABASE llm_papers")
-    print("✅ 資料庫 llm_papers 已建立")
+cur.execute("SELECT 1 FROM pg_database WHERE datname = %s", (db_name,))
+if not cur.fetchone():
+    cur.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(db_name)))
+    print(f"✅ 資料庫 {db_name} 已建立")
 else:
-    print("⚠️ 資料庫 llm_papers 已存在")
+    print(f"⚠️ 資料庫 {db_name} 已存在")
 
 cur.close()
 conn.close()
 
-# 2️⃣ 建立資料表（切換到 llm_papers 資料庫）
-conn2 = psycopg2.connect(dbname="llm_papers", **db_params)
+# 2️⃣ 建立資料表（schema 與 src/database.py 一致）
+conn2 = psycopg2.connect(dbname=db_name, **db_params)
 cur2 = conn2.cursor()
 
 cur2.execute("""
@@ -40,6 +43,7 @@ cur2.execute("""
         title TEXT NOT NULL,
         abstract TEXT,
         source TEXT,
+        file_hash TEXT UNIQUE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 """)

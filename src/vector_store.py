@@ -1,4 +1,5 @@
 import chromadb
+from chromadb.config import Settings
 from chromadb.utils import embedding_functions
 import numpy as np
 import os
@@ -11,7 +12,10 @@ class VectorStore:
     def __init__(self, db: Database):
         self.db = db
         # Initialize ChromaDB client with persistent storage
-        self.chroma_client = chromadb.PersistentClient(path="./chroma_db")
+        self.chroma_client = chromadb.PersistentClient(
+            path="./chroma_db",
+            settings=Settings(anonymized_telemetry=False),
+        )
         self.embedding_function = embedding_functions.SentenceTransformerEmbeddingFunction(
             model_name=get_local_embedding_model()
         )

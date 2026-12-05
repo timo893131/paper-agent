@@ -18,22 +18,23 @@ from .nlp import NLPProcessor
 from .memory_manager import MemoryManager
 import fitz
 
+def clean_text(text):
+    """Clean text by removing special characters and ensuring UTF-8 encoding."""
+    if not text:
+        return "(No content)"
+    text = unicodedata.normalize('NFKC', str(text))
+    text = re.sub(r'[\*\#\-\_]', ' ', text)  # Remove Markdown markers
+    text = re.sub(r'[^\x20-\x7E\u4e00-\u9fff\n]', ' ', text)
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text
+
+
 def render_agent_ui(db: Database, nlp: NLPProcessor, web_search: WebSearch, comparator: PaperComparator, vector_store: VectorStore, memory_manager: MemoryManager):
     st.header("🧠 Natural Language Command (Agent Mode)")
     user_command = st.text_input(
         "Enter command:",
         placeholder="e.g., search arxiv for vit, compare arxiv paper 2 with local paper 6"
     )
-
-    def clean_text(text):
-        """Clean text by removing special characters and ensuring UTF-8 encoding."""
-        if not text:
-            return "(No content)"
-        text = unicodedata.normalize('NFKC', str(text))
-        text = re.sub(r'[\*\#\-\_]', ' ', text)  # Remove Markdown markers
-        text = re.sub(r'[^\x20-\x7E\u4e00-\u9fff\n]', ' ', text)
-        text = re.sub(r'\s+', ' ', text).strip()
-        return text
 
     def generate_comparison_pdf(title1, abs1, title2, abs2, result, filename="comparison_report.pdf"):
         """Generate a professionally formatted PDF with comparison results in English."""
@@ -130,7 +131,7 @@ def render_agent_ui(db: Database, nlp: NLPProcessor, web_search: WebSearch, comp
                 keywords = ' '.join(w for w in keyword.split() if w.lower() not in exclude_words)
             elif intent == "arxiv_vs_local_compare":
                 keyword, _ = params
-                keywords = ' '.join(w for w in params.split() if w.lower() not in exclude_words)
+                keywords = ' '.join(w for w in keyword.split() if w.lower() not in exclude_words)
             elif intent == "compare_custom":
                 indices, topic = params
                 keywords = topic if topic else "None"
@@ -431,10 +432,10 @@ def render_upload_ui(db: Database, processor: PDFProcessor, memory_manager: Memo
                 "file_hash": file_hash,
                 "source": "web_upload"
             })
+            known_hashes.add(file_hash)
             with fitz.open(stream=file_bytes, filetype="pdf") as doc:
                 pix = doc.load_page(0).get_pixmap(matrix=fitz.Matrix(2, 2))
                 st.image(pix.tobytes("png"), caption=f"PDF Preview - {uploaded_file.name}", use_column_width=True)
-        st.rerun()
 
 def render_download_ui(db: Database):
     st.sidebar.header("📤 Download Abstract PDF")

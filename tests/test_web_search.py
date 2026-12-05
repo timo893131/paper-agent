@@ -2,6 +2,7 @@ from unittest.mock import MagicMock
 
 from src import web_search
 from src.web_search import WebSearch
+from tests.conftest import chat_response
 
 ARXIV_FEED = b"""<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -28,4 +29,23 @@ def test_search_arxiv_parses_atom_feed(fake_openai, monkeypatch):
         "We study RAG       for literature review.",
         "http://arxiv.org/abs/2401.00001v1",
     )]
-    assert "max_results=1" in get.call_args.args[0]
+    assert get.call_args.kwargs["params"]["max_results"] == 1
+    assert get.call_args.kwargs["params"]["search_query"] == "all:rag"
+
+
+def test_semantic_scholar_skips_null_abstracts(fake_openai, monkeypatch):
+    """The API returns "abstract": null for many papers; those are skipped, not a crash."""
+    fake_openai.chat.completions.create.return_value = chat_response("rag")
+    response = MagicMock(status_code=200)
+    response.json.return_value = {"data": [
+        {"paperId": "a", "title": "No abstract", "abstract": None},
+        {"paperId": "b", "title": "With abstract", "abstract": "We study RAG.",
+         "year": 2024, "authors": [{"name": "Ada"}], "citationCount": 3},
+    ]}
+    monkeypatch.setattr(web_search.requests, "get", MagicMock(return_value=response))
+
+    papers = WebSearch().search_semantic_scholar("rag papers", max_results=5)
+
+    assert [p["title"] for p in papers] == ["With abstract"]
+    assert papers[0]["authors"] == "Ada"
+    assert papers[0]["url"] == "https://www.semanticscholar.org/paper/b"

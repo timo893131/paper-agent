@@ -41,9 +41,9 @@ def test_extract_title_abstract_uses_configured_model(fake_openai, monkeypatch):
     )
 
     assert title == "A Study of Retrieval for Papers (header)"
-    # Known issue (kept out of this cleanup): when "Abstract" is on its own line,
-    # the first line of the abstract body is skipped. Assert on the part that is kept.
-    assert abstract.startswith("Our approach embeds abstracts")
+    # "Abstract" sits on its own line; the first line of the body must be kept.
+    assert abstract.startswith("We propose a retrieval augmented method")
+    assert "Our approach embeds abstracts" in abstract
     assert "Abstract" in full_text
     kwargs = fake_openai.chat.completions.create.call_args.kwargs
     assert kwargs["model"] == "test-model"

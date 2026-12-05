@@ -22,9 +22,10 @@ class WebSearch:
 
     @tenacity.retry(wait=tenacity.wait_exponential(multiplier=1, min=2, max=10), stop=tenacity.stop_after_attempt(3))
     def search_arxiv(self, user_input, max_results=5):
-        url = f"http://export.arxiv.org/api/query?search_query=all:{user_input}&start=0&max_results={max_results}"
+        url = "https://export.arxiv.org/api/query"
+        params = {"search_query": f"all:{user_input}", "start": 0, "max_results": max_results}
         try:
-            response = requests.get(url, timeout=10)
+            response = requests.get(url, params=params, timeout=10)
             response.raise_for_status()
             root = ET.fromstring(response.content)
             ns = {'atom': 'http://www.w3.org/2005/Atom'}
@@ -81,9 +82,11 @@ class WebSearch:
             if response.status_code == 200:
                 results = response.json().get("data", [])
                 for paper_data in results:
-                    abstract = paper_data.get("abstract", "(No abstract)").strip()
-                    if require_abstract and (not abstract or abstract == "(No abstract)"):
+                    # The API returns "abstract": null for many papers.
+                    abstract = (paper_data.get("abstract") or "").strip()
+                    if require_abstract and not abstract:
                         continue
+                    abstract = abstract or "(No abstract)"
 
                     # Date filtering
                     if date_filter and "publicationDate" in paper_data and paper_data["publicationDate"]:
@@ -102,7 +105,7 @@ class WebSearch:
                     pdf_url = paper_data.get("openAccessPdf", {}).get("url", "") if paper_data.get("openAccessPdf") else ""
 
                     papers.append({
-                        "title": paper_data.get("title", "Untitled").strip(),
+                        "title": (paper_data.get("title") or "Untitled").strip(),
                         "abstract": abstract,
                         "authors": authors,
                         "year": str(paper_data.get("year", "Unknown")),

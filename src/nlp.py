@@ -10,6 +10,12 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+def strip_code_fence(text):
+    """Remove a surrounding ```json ... ``` fence that models sometimes add."""
+    match = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text.strip(), re.DOTALL)
+    return match.group(1) if match else text
+
+
 class NLPProcessor:
     def __init__(self):
         self.client = get_openai_client()
@@ -68,7 +74,7 @@ class NLPProcessor:
                 ]
             )
             content = result.choices[0].message.content.strip()
-            json_data = json.loads(content)
+            json_data = json.loads(strip_code_fence(content))
             if "compare" in json_data and isinstance(json_data["compare"], list):
                 return [int(i) for i in json_data["compare"] if str(i).isdigit()]
             logger.error(f"Invalid indices format: {content}")

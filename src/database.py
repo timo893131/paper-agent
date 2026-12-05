@@ -45,9 +45,10 @@ class Database:
     def get_papers(self, limit=None):
         with self.conn.cursor() as cur:
             query = "SELECT id, title, abstract FROM papers ORDER BY id"
-            if limit:
-                query += f" LIMIT {limit}"
-            cur.execute(query)
+            if limit is None:
+                cur.execute(query)
+            else:
+                cur.execute(query + " LIMIT %s", (max(0, int(limit)),))
             return cur.fetchall()
 
     def get_paper_by_id(self, paper_id):
