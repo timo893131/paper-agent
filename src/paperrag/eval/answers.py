@@ -27,9 +27,20 @@ from typing import Any
 
 from ..llm import LLMProvider, Message, cost_usd
 from ..llm.base import LLMError
-from ..rag.answer import AnswerEngine
+from ..rag.answer import AnswerEngine, check_citations, citation_payload
 from .metrics import bootstrap_ci, mean, percentile
 from .questions import GoldSpan, Locator, Question, gold_spans, overlaps
+
+JUDGE_MAX_TOKENS = 900  # Groq's free tier caps the judge model at 1000 output tokens per minute
+JUDGE_FIELDS = (
+    "judge",
+    "correctness",
+    "faithfulness",
+    "judge_usage",
+    "judge_model",
+    "judge_cost_usd",
+    "judge_error",
+)
 
 JUDGE_SYSTEM = """You grade answers produced by a question-answering system over research \
 papers. You are strict and literal. Reply with one JSON object and nothing else."""
@@ -92,7 +103,7 @@ def judge(llm: LLMProvider, q: Question, answer: str, citations: list[dict[str, 
     messages = [Message("system", JUDGE_SYSTEM), Message("user", prompt)]
     last_error = None
     for _ in range(2):  # one retry on unparsable output
-        resp = llm.complete(messages, max_tokens=4000)
+        resp = llm.complete(messages, max_tokens=JUDGE_MAX_TOKENS)
         try:
             return parse_judge(resp.text), resp
         except (ValueError, json.JSONDecodeError) as exc:
@@ -186,6 +197,49 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def recheck_citations(
+    engine: AnswerEngine,
+    questions: list[Question],
+    locators: dict[str, Locator],
+    out_dir: Path,
+    progress=print,
+) -> int:
+    """Re-apply the (fixed) citation check to saved answers without calling the LLM.
+
+    Retrieval is deterministic, so the sources the model saw are recovered by retrieving again;
+    the citations already resolved must map to the same chunks, otherwise this refuses.
+    Rows whose citations change lose their judgement, so they are judged again.
+    """
+    path = out_dir / "per_question.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    by_id = {q.id: q for q in questions}
+    changed = 0
+    for r in rows:
+        if r["refused"] or r.get("error"):
+            continue
+        q = by_id[r["id"]]
+        hits = engine.retriever.retrieve(q.question, k=engine.k, mode="hybrid", rerank=True).hits
+        for c in r["citations"]:
+            n = int(c["label"][1:])
+            if n > len(hits) or hits[n - 1].chunk_id != c["chunk_id"]:
+                raise RuntimeError(f"{r['id']}: retrieval differs from the original run")
+        check = check_citations(r["answer"], len(hits))
+        citations = [citation_payload(n, hits[n - 1]) for n in check.cited]
+        if [c["chunk_id"] for c in citations] == [c["chunk_id"] for c in r["citations"]]:
+            continue
+        progress(f"{r['id']}: citations {len(r['citations'])} -> {len(citations)}")
+        r.update(answer=check.answer, citations=citations)
+        r["invalid_citations"] = r["invalid_citations"] + check.invalid
+        r["citations_rechecked"] = True
+        if q.answerable:
+            r |= rule_grades(citations, gold_spans(q, locators))
+        for k in JUDGE_FIELDS:
+            r.pop(k, None)
+        changed += 1
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return changed
+
+
 def _needs_judge(row: dict[str, Any], judge_llm: LLMProvider | None) -> bool:
     return (
         judge_llm is not None
@@ -205,6 +259,7 @@ def run(
     info: dict[str, Any],
     progress=print,
     generate: bool = True,
+    rejudge: bool = False,
 ) -> dict[str, Any]:
     """Rows go to per_question.jsonl as they finish. A rerun on the same directory keeps every
     generated answer and only generates what is missing and judges what is unjudged, so an
@@ -216,12 +271,19 @@ def run(
         for line in answers_path.read_text().splitlines():
             r = json.loads(line)
             if not r.get("error"):
+                if rejudge:
+                    for k in JUDGE_FIELDS:
+                        r.pop(k, None)
                 rows[r["id"]] = r
     config_path = out_dir / "config.json"
     if config_path.exists():  # resuming: keep the original config, record the resume
         first = json.loads(config_path.read_text())
         first.setdefault("resumes", []).append(
-            {k: info[k] for k in ("git_commit", "git_dirty", "timestamp_utc") if k in info}
+            {
+                k: info[k]
+                for k in ("git_commit", "git_dirty", "timestamp_utc", "judge", "actions")
+                if k in info
+            }
         )
         info = first
     config_path.write_text(json.dumps(info, indent=2))

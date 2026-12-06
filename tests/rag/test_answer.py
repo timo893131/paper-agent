@@ -44,6 +44,13 @@ def test_check_citations_normalises_full_width_brackets():
     assert c.answer == "Alpha[S1]. Beta[S2][S3]. Gamma."
 
 
+def test_check_citations_normalises_other_variants_seen_from_gpt_oss():
+    text = "A\u202f[\u200bS2]. B【S1†L10-L15】【S3†L9】. C (S1). D (see Section 2)."
+    c = check_citations(text, n_sources=3)
+    assert c.cited == [2, 1, 3]
+    assert c.answer == "A\u202f[S2]. B[S1][S3]. C [S1]. D (see Section 2)."
+
+
 def test_prompt_numbers_sources_with_paper_and_page(rag):
     hits = rag.retriever().retrieve("batch size", k=2).hits
     prompt = build_prompt("What batch size?", hits)

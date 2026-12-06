@@ -141,7 +141,11 @@ def cmd_answer(args: argparse.Namespace) -> int:
     generator = get_llm(settings)
     judge_llm = None
     if not args.no_judge:
-        judge_llm = get_llm(settings.model_copy(update={"llm_model": args.judge_model}))
+        judge_llm = get_llm(
+            settings.model_copy(
+                update={"llm_model": args.judge_model, "llm_effort": args.judge_effort}
+            )
+        )
     engine = rag.answer_engine(generator, strategy=args.strategy)
     engine.min_score = min_score
 
@@ -166,12 +170,40 @@ def cmd_answer(args: argparse.Namespace) -> int:
             "base_url": settings.llm_base_url,
             "effort": settings.llm_effort,
         },
-        "judge": None if judge_llm is None else {"model": args.judge_model},
+        "judge": None
+        if judge_llm is None
+        else {
+            "model": args.judge_model,
+            "effort": args.judge_effort,
+            "max_tokens": answers.JUDGE_MAX_TOKENS,
+        },
+        "actions": [
+            a
+            for a, on in (
+                ("recheck_citations", args.recheck_citations),
+                ("rejudge", args.rejudge),
+                ("judge_only", args.judge_only),
+            )
+            if on
+        ],
         "embedding_model": settings.embedding_model,
         "reranker_model": settings.reranker_model,
     }
+    if args.recheck_citations:
+        if not args.resume:
+            print("--recheck-citations needs --resume", file=sys.stderr)
+            return 1
+        n = answers.recheck_citations(engine, questions, locators, out)
+        print(f"citations changed in {n} answers")
     metrics = answers.run(
-        engine, judge_llm, questions, locators, out, info, generate=not args.judge_only
+        engine,
+        judge_llm,
+        questions,
+        locators,
+        out,
+        info,
+        generate=not args.judge_only,
+        rejudge=args.rejudge,
     )
     if not metrics["complete"]:
         print(
@@ -247,6 +279,17 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     a.add_argument("--ids", nargs="*", help="only these question ids")
     a.add_argument("--resume", help="results/answer/<run> to continue")
     a.add_argument("--judge-only", action="store_true", help="with --resume: only judge")
+    a.add_argument(
+        "--judge-effort",
+        default="none",
+        help="reasoning effort for the judge (none: fits Groq's free output-token limit)",
+    )
+    a.add_argument("--rejudge", action="store_true", help="with --resume: judge everything again")
+    a.add_argument(
+        "--recheck-citations",
+        action="store_true",
+        help="with --resume: re-apply the citation check to saved answers (no LLM calls)",
+    )
     a.set_defaults(func=cmd_answer)
 
     sm = ev.add_parser("sample", help="stratified sample for the human spot check")
