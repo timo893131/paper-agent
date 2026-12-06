@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterator
 
 from .base import LLMResponse, Message, StreamEvent, ToolSpec, Usage
@@ -13,8 +14,25 @@ def _approx_tokens(text: str) -> int:
     return max(1, len(text.split()))
 
 
+_SOURCE_RE = re.compile(r"^\[(S\d+)\][^\n]*\n(.+?)(?=\n\n\[S\d+\]|\n\nQuestion:|\Z)", re.M | re.S)
+
+
+def _default_reply(last_user: str) -> str:
+    """Echo the question, or, for a RAG prompt with numbered sources, quote the first sentence
+    of the top two sources with citations (an extractive stand-in for a real model)."""
+    sources = _SOURCE_RE.findall(last_user)
+    if not sources:
+        return f"[fake model] You asked: {last_user}"
+    parts = []
+    for label, body in sources[:2]:
+        sentence = re.split(r"(?<=[.!?])\s", " ".join(body.split()), maxsplit=1)[0]
+        parts.append(f"{sentence[:300]} [{label}]")
+    return "[fake model, extractive] " + " ".join(parts)
+
+
 class FakeProvider:
-    """Replays scripted responses in order; with no script, echoes the last user message."""
+    """Replays scripted responses in order; with no script, echoes the last user message
+    (or answers extractively from numbered sources, so the RAG demo runs without a key)."""
 
     name = "fake"
 
@@ -31,7 +49,7 @@ class FakeProvider:
             step = self.script.pop(0)
             return step(messages, tools) if callable(step) else step
         last_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
-        text = f"[fake model] You asked: {last_user}"
+        text = _default_reply(last_user)
         return LLMResponse(
             text=text,
             tool_calls=[],

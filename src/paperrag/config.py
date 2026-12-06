@@ -37,6 +37,29 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://paperrag:paperrag@localhost:5432/paperrag"
     qdrant_url: str = "http://localhost:6333"
 
+    # ---- RAG ----------------------------------------------------------------------------
+    data_dir: str = "data"  # downloaded PDFs are cached under data/pdfs
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    device: str = "cpu"
+    qdrant_prefix: str = "paperrag"
+    # Strategies built at ingest (comma-separated) and the one used to answer questions.
+    index_strategies: str = "section,fixed256,fixed512"
+    chunk_strategy: str = "section"
+    retrieval_candidates: int = 50  # per first-stage retriever, before reranking
+    retrieval_top_k: int = 8  # chunks shown to the LLM
+    # Retrieval-layer refusal: minimum reranker score of the best chunk. Unset = disabled
+    # until it is calibrated on the evaluation set's unanswerable questions (stage 3).
+    refusal_min_score: float | None = None
+    warm_up: bool = True  # API: load models in the background at startup
+
+    @property
+    def strategies(self) -> list[str]:
+        names = [s.strip() for s in self.index_strategies.split(",") if s.strip()]
+        if self.chunk_strategy not in names:
+            names.append(self.chunk_strategy)
+        return names
+
     @property
     def resolved_model(self) -> str:
         return self.llm_model or DEFAULT_MODELS[self.llm_provider]
