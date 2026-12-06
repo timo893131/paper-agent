@@ -17,6 +17,9 @@ jobs:
       - run: uv sync --frozen --all-extras
       - run: uv run --frozen ruff check .
       - run: uv run --frozen ruff format --check .
+      # Structure of the eval set (ids, types, evidence, corpus membership); the checks that
+      # need the PDFs (quote found on the stated page, absent terms absent) run with the eval.
+      - run: uv run --frozen paperrag eval validate --offline
 
   test:
     runs-on: ubuntu-latest

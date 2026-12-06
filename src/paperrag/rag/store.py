@@ -127,6 +127,26 @@ class ChunkStore:
         f = self._filter([arxiv_id]) if arxiv_id else None
         return self.client.count(self.collection, count_filter=f, exact=True).count
 
+    def spans(self, arxiv_ids: list[str]) -> list[tuple[str, int, int]]:
+        """(arxiv_id, char_start, char_end) of every chunk of these papers (for nDCG's ideal)."""
+        self.ensure()
+        out, offset = [], None
+        while True:
+            points, offset = self.client.scroll(
+                self.collection,
+                scroll_filter=self._filter(arxiv_ids),
+                limit=1000,
+                offset=offset,
+                with_payload=["arxiv_id", "char_start", "char_end"],
+                with_vectors=False,
+            )
+            out += [
+                (p.payload["arxiv_id"], p.payload["char_start"], p.payload["char_end"])
+                for p in points
+            ]
+            if offset is None:
+                return out
+
     def search(
         self,
         mode: Mode,

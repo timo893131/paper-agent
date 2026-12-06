@@ -56,6 +56,19 @@ def get_llm(settings: Settings | None = None) -> LLMProvider:
             max_tokens=s.llm_max_tokens,
             fallbacks=s.anthropic_fallbacks,
         )
+    if s.llm_provider == "openai_compatible":
+        from .openai_compat_provider import OpenAICompatibleProvider
+
+        if not s.llm_base_url:
+            raise ValueError("LLM_BASE_URL must be set for LLM_PROVIDER=openai_compatible")
+        return OpenAICompatibleProvider(
+            model,
+            base_url=s.llm_base_url,
+            api_key=_secret(s.llm_api_key),
+            effort=s.llm_effort,
+            max_tokens=s.llm_max_tokens,
+            max_retries=s.llm_max_retries,
+        )
     if s.llm_provider == "ollama":
         from .ollama_provider import OllamaProvider
 

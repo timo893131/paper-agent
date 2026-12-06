@@ -1,0 +1,33 @@
+# Evaluation corpus: 25 arXiv papers on retrieval, RAG, embeddings, evaluation and tool use.
+# Only ids, pinned versions and the SHA256 of the PDF are stored (never the PDFs). `paperrag eval
+# corpus` downloads exactly these versions and fails if a checksum differs.
+# Chosen to match the project's own domain, so questions about it are realistic. The 2023 RAG
+# survey (2312.10997) was left out: it summarizes most of the other papers, so evidence for a
+# question about, say, Self-RAG would also exist in the survey and the gold labels would be
+# incomplete.
+papers:
+  - {id: 2005.11401v4, title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", sha256: "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233"}
+  - {id: 2004.04906v3, title: "Dense Passage Retrieval for Open-Domain Question Answering", sha256: "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f"}
+  - {id: 2002.08909v1, title: "REALM: Retrieval-Augmented Language Model Pre-Training", sha256: "0ec1a7ab3de5514c6d3baa8af0322816d4ee7cd4c14b9f2c450cbc9da9e6b363"}
+  - {id: 2007.01282v2, title: "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering", sha256: "f1ee7e927c3fb31beb2146f8c205692a91b40dadd65d80e025c6686e4d430953"}
+  - {id: 2112.04426v3, title: "Improving language models by retrieving from trillions of tokens", sha256: "1b3e89b589b73d51ca76cb7d98f22fa5438f8b13e05363613bc6b3199f9777f4"}
+  - {id: 2208.03299v3, title: "Atlas: Few-shot Learning with Retrieval Augmented Language Models", sha256: "593ab76b843cd6a0cba3271a2322fed7ea045edc75918d0cfce9eaf3d259a23e"}
+  - {id: 2310.11511v1, title: "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection", sha256: "d9eaa1398abac0df67a9d0933a5bf8b6d9d83d2e72da2a486073cd842dd52978"}
+  - {id: 2401.15884v3, title: "Corrective Retrieval Augmented Generation", sha256: "975aa1fd3c1b603126e93ff99d6504858b61301bf1d34c9df88ebe53a0b026cb"}
+  - {id: 2212.10496v1, title: "Precise Zero-Shot Dense Retrieval without Relevance Labels", sha256: "dc0ae3c5584ed146beee122e6a9ad9c48547dde048d53e9be8435d8f1d354531"}
+  - {id: 2004.12832v2, title: "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT", sha256: "2e487d9b96e3c2e5e286d843e98a066adc0442faa3a6e8ddbd1771221bf9ae14"}
+  - {id: 2112.09118v4, title: "Unsupervised Dense Information Retrieval with Contrastive Learning", sha256: "7407131fd633561d8eab8701e43ca81061960b6642ae180eb86a3f367b2b8408"}
+  - {id: 2104.08663v4, title: "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models", sha256: "1925755aeb627123d1a63c66f02e5aa2432f7e92751a02bea7c8c3b6bbb6ec33"}
+  - {id: 2210.07316v3, title: "MTEB: Massive Text Embedding Benchmark", sha256: "bfd15786180a6546e5bf1361fe42356a884517a6497c27ef6994f444be75e91f"}
+  - {id: 2212.03533v2, title: "Text Embeddings by Weakly-Supervised Contrastive Pre-training", sha256: "2963a8af050d983f287edef210a525a69b7071847978451399ccaa3ac584be70"}
+  - {id: 2309.07597v5, title: "C-Pack: Packed Resources For General Chinese Embeddings", sha256: "a5e1d16924173006b0fbb1abf169e69231465c71ab43c03770266bb8d592d849"}
+  - {id: 2307.03172v3, title: "Lost in the Middle: How Language Models Use Long Contexts", sha256: "653b29619eae2ae4b361d7bdcdc06db4bedcb1b0eabe31814036beca8c1af0b1"}
+  - {id: 2309.15217v2, title: "Ragas: Automated Evaluation of Retrieval Augmented Generation", sha256: "6c24762a3f277fd120ed1adf34b01420ecf92f18ff6d1b5435fa0a09cb804ecb"}
+  - {id: 2311.09476v2, title: "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems", sha256: "16f092b08cce88da551a15a978b51721199e93dc95df406089813411fa51ebec"}
+  - {id: 2305.14251v2, title: "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation", sha256: "88f7542131228f320829a67678f5dec2b069a72acf3852b3e563f0c1d03fc8ff"}
+  - {id: 2306.05685v4, title: "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", sha256: "1574982845157569b85c1214bfa9987000384d7a5e3b5fbdcc5a29afec59cb81"}
+  - {id: 2210.03629v3, title: "ReAct: Synergizing Reasoning and Acting in Language Models", sha256: "f285b0971ae4a790e402fb93966bed3adde2cf0a04977d08b2b40d6ab0cace69"}
+  - {id: 2302.04761v1, title: "Toolformer: Language Models Can Teach Themselves to Use Tools", sha256: "6d7483d94653008e40c2058a1c22441c92e3713dae278b6361e8efc447c99522"}
+  - {id: 1908.10084v1, title: "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks", sha256: "92366d22fc0521350d6cbe0ad72bcee754f90e88181d7b4a8e2adb1e7e594fec"}
+  - {id: 1901.04085v5, title: "Passage Re-ranking with BERT", sha256: "b3f05b72d6d24b00761fb0a7363b6e7a10dac22b7f0abfaf4f5025bea7f8e22e"}
+  - {id: 2404.16130v2, title: "From Local to Global: A Graph RAG Approach to Query-Focused Summarization", sha256: "730f1a9f38d16689900969a3eeeb1b31e45eda1dcc1f37a043afa90aff76c867"}

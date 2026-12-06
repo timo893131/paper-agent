@@ -90,6 +90,8 @@ def citation_payload(n: int, h: Hit) -> dict[str, Any]:
         "page_start": h.page_start,
         "page_end": h.page_end,
         "section": h.section,
+        "char_start": h.char_start,
+        "char_end": h.char_end,
         "text": h.text,
         "score": round(h.score, 4),
     }
