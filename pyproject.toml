@@ -1,0 +1,72 @@
+[project]
+name = "paperrag"
+version = "0.2.0"
+description = "Research-paper RAG and agent: hybrid retrieval, citations to paper and page, evaluation and embedding fine-tuning."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.17.0",
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "ollama>=0.6.5",
+    "openai>=3.65.0",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.16.4",
+    "pymupdf>=2.2",
+    "pyyaml>=6.0",
+    "qdrant-client>=1.20.0",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.68.0"]
+
+[project.scripts]
+paperrag = "paperrag.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9.2.0", "ruff>=0.17.6"]
+
+# CPU-only torch on Linux/Windows: the CUDA wheels add several GB to the image and the
+# demo runs on CPU. macOS wheels on PyPI are already CPU/MPS.
+[tool.uv]
+# Lock only for platforms people run this on; keeps the resolver off exotic torch wheels.
+environments = [
+    "sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/paperrag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: needs running Qdrant/Postgres (docker compose up qdrant postgres)",
+    "models: downloads real Hugging Face models",
+]
+addopts = "-m 'not integration and not models'"
+filterwarnings = ["ignore:Payload indexes have no effect in the local Qdrant"]

@@ -1,48 +1,33 @@
-# Environment variables
+# Secrets
 .env
 
-# Papers directory (PDFs)
-papers/*
-# Optional: keep the empty directory structure
-!papers/.gitkeep
-
-# Vector stores generated at runtime (ChromaDB)
+# Runtime data (vector stores, downloaded PDFs, caches)
 chroma_db/
 chroma_store/
+data/
+papers/*
+!papers/.gitkeep
+*.pdf
 
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
+*.py[cod]
 *.egg-info/
 dist/
 build/
 .pytest_cache/
+.ruff_cache/
 
 # Virtual environments
+.venv/
 venv/
 env/
-.venv/
 
-# IDE and editor files
+# IDE and OS
 .vscode/
 .idea/
 *.swp
-*.swo
-
-# Logs and temporary files
-*.log
-*.tmp
-*.bak
-
-# Database or cache
-*.sqlite3
-*.cache
-
-# macOS
 .DS_Store
 
-# PDF
-*.pdf
+# Logs
+*.log

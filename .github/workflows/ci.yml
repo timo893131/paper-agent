@@ -1,0 +1,106 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv==0.11.32
+      - run: uv sync --frozen --all-extras
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: paperrag
+          POSTGRES_PASSWORD: paperrag
+          POSTGRES_DB: paperrag
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U paperrag" --health-interval 3s --health-retries 20
+      qdrant:
+        image: qdrant/qdrant:v1.20.3
+        ports: ["6333:6333"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv==0.11.32
+      - run: uv sync --frozen --all-extras
+      - name: Wait for Qdrant
+        run: timeout 60 bash -c 'until curl -fsS localhost:6333/readyz; do sleep 2; done'
+      # No secrets: providers talk to mock HTTP transports; RAG unit tests use in-memory
+      # Qdrant and hashing embeddings; integration tests use the service containers.
+      - name: Unit and integration tests
+        run: uv run --frozen pytest -v -m "not models"
+      - name: Real-model tests (Hugging Face downloads)
+        run: uv run --frozen pytest -v -m models
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack (LLM_PROVIDER=fake)
+        run: docker compose up --build --detach --wait
+      - name: Health, readiness and a streamed chat
+        run: |
+          curl -fsS localhost:8000/health
+          curl -fsS localhost:8000/health/ready | tee ready.json
+          grep -q '"status":"ok"' ready.json
+          curl -fsSN -X POST localhost:8000/v1/chat \
+            -H 'content-type: application/json' \
+            -d '{"messages":[{"role":"user","content":"ping"}]}' | tee chat.txt
+          grep -q '^event: done' chat.txt
+          curl -fsS -o /dev/null localhost:8501
+      - name: Wait for the models to load (first start downloads them)
+        run: |
+          timeout 600 bash -c 'until curl -fsS localhost:8000/health/ready | grep -q "\"models\":\"ok\""; do sleep 5; done'
+      - name: Index a real arXiv paper and ask a question about it
+        run: |
+          for i in 1 2 3; do
+            curl -fsS -X POST localhost:8000/v1/papers -H 'content-type: application/json' \
+              -d '{"arxiv_ids":["2005.11401v4"]}' | tee ingest.json
+            grep -q '"status":"ingested"' ingest.json && break
+            sleep 20  # arXiv rate limits or a transient download error
+          done
+          grep -q '"status":"ingested"' ingest.json
+          curl -fsSN -X POST localhost:8000/v1/ask -H 'content-type: application/json' \
+            -d '{"question":"How many retrieved documents are used for RAG-Token models in open-domain QA?"}' \
+            | tee ask.txt
+          grep -q '^event: retrieval' ask.txt
+          grep -q '^event: citations' ask.txt
+          grep -q '"arxiv_id": "2005.11401"' ask.txt
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
+        if: always()
+
+  legacy:
+    # The 2025 version, kept for comparison; its tests still run against its own pins.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: legacy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+      - run: pytest -v

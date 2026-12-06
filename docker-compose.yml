@@ -1,0 +1,93 @@
+# docker compose up --build        -> api, ui, qdrant, postgres (LLM_PROVIDER=fake unless .env says otherwise)
+# docker compose --profile ollama up -> also starts a local Ollama server
+name: paperrag
+
+x-app-env: &app-env
+  LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+  LLM_MODEL: ${LLM_MODEL:-}
+  LLM_EFFORT: ${LLM_EFFORT:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OLLAMA_HOST: ${OLLAMA_HOST:-http://ollama:11434}
+  DATABASE_URL: postgresql://paperrag:paperrag@postgres:5432/paperrag
+  QDRANT_URL: http://qdrant:6333
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+  RERANKER_MODEL: ${RERANKER_MODEL:-}
+  CHUNK_STRATEGY: ${CHUNK_STRATEGY:-}
+  INDEX_STRATEGIES: ${INDEX_STRATEGIES:-}
+  REFUSAL_MIN_SCORE: ${REFUSAL_MIN_SCORE:-}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: paperrag
+      POSTGRES_PASSWORD: paperrag
+      POSTGRES_DB: paperrag
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"  # for the CLI on the host (paperrag ingest / eval)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperrag -d paperrag"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    volumes:
+      - qdrant:/qdrant/storage
+    ports:
+      - "127.0.0.1:6333:6333"
+
+  api:
+    build: .
+    image: paperrag:local
+    environment: *app-env
+    volumes:
+      - appdata:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ui:
+    build: .
+    image: paperrag:local
+    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--browser.gatherUsageStats", "false"]
+    environment:
+      PAPERRAG_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    healthcheck:
+      # Without this, `compose up --wait` returns before Streamlit is listening.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+volumes:
+  pgdata:
+  qdrant:
+  appdata:
+  ollama:
