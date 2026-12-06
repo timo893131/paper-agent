@@ -132,7 +132,7 @@
 - judge 使用和生成模型不同家族的模型。MT-Bench 論文（2306.05685，評測語料之一）量到 GPT-4 當 judge 時偏好自己的回答，勝率高 10%；Claude-v1 高 25%。
 - 生成與 judge 在兩個執行緒並行，兩個模型的速率限制可以重疊使用。每題寫完就存檔，中斷後可用 `--resume` 接續。
 - judge 關閉推理（`reasoning_effort=none`）、輸出上限 900 token。原因是 Groq 免費額度限制 judge 模型每分鐘只能輸出 1000 token，超過的請求直接被拒（不是排隊），開著推理時 40 題中有 30 題因此失敗。取捨是 judge 少了推理步驟，可能較不準；所有回答都用同一組 judge 設定重新評分（`--rejudge`），結果檔的 `config.json` 記錄這些設定。
-- 免費額度每個生成模型每天 200k token，97 題約需 1.3 天份。中斷後 `--resume` 保留已產生的回答，只補缺的題目、只評未評的回答；`metrics.json` 標示 `complete`，未完成的結果不會被 `eval report` 印成表格。
+- 免費額度每個生成模型每天 200k token，97 題超過一天的額度：最終結果中成功的生成呼叫就用了約 20.6 萬 token（`metrics.json` 的 generator_tokens），還沒算中途失敗的嘗試。中斷後 `--resume` 保留已產生的回答，只補缺的題目、只評未評的回答；`metrics.json` 標示 `complete`，未完成的結果不會被 `eval report` 印成表格。
 
 ### D23. 每個結果都能追溯到 commit
 - 結果放在 `results/<kind>/<UTC 時間>-<commit>/`，內含 `config.json`（commit、是否有未提交修改、題目檔與語料檔的雜湊、模型、門檻來源）、`metrics.json`、`per_question.jsonl`。

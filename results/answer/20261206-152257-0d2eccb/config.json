@@ -57,6 +57,30 @@
         "max_tokens": 900
       },
       "actions": []
+    },
+    {
+      "git_commit": "6ba5587",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-06T20:45:45+00:00",
+      "judge": {
+        "model": "qwen/qwen3.8-27b",
+        "effort": "none",
+        "max_tokens": 900
+      },
+      "actions": []
+    },
+    {
+      "git_commit": "8a23965",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-06T20:50:06+00:00",
+      "judge": {
+        "model": "qwen/qwen3.8-27b",
+        "effort": "none",
+        "max_tokens": 900
+      },
+      "actions": [
+        "judge_only"
+      ]
     }
   ]
 }
