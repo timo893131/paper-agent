@@ -74,10 +74,15 @@ def answer_tables(run: Path) -> str:
             f"{len(metrics['unjudged'])} 題未評分），不列出數字"
         )
     gen = cfg["generator"]
-    judge = (cfg.get("judge") or {}).get("model", "無")
+    judge_cfg = cfg.get("judge") or {}
+    for resume in cfg.get("resumes", []):  # the settings of the last (re)judging win
+        judge_cfg = resume.get("judge") or judge_cfg
+    judge = f"`{judge_cfg.get('model', '無')}`"
+    if judge_cfg.get("effort"):
+        judge += f"（reasoning {judge_cfg['effort']}，輸出上限 {judge_cfg.get('max_tokens')}）"
     lines = [
         f"來源：[`{run.as_posix()}/metrics.json`]({run.as_posix()}/metrics.json)"
-        f"（commit `{cfg['git_commit']}`；生成 `{gen['model']}`，judge `{judge}`；"
+        f"（commit `{cfg['git_commit']}`；生成 `{gen['model']}`，judge {judge}；"
         f"拒答門檻 {cfg['refusal_min_score']}）",
         "",
         "| 指標 | 全部 | 單篇 | 跨篇比較 |",
@@ -102,12 +107,22 @@ def answer_tables(run: Path) -> str:
         f"無解題正確拒答率：{v(u, 'correct_refusal_rate')}；"
         f"拒答原因：{json.dumps(o['refusal_reasons'], ensure_ascii=False)}",
         "",
-        "| 延遲與用量 | 數值 |",
+        "| 延遲（p50／p95）與用量 | 數值 |",
         "| --- | --- |",
-        f"| 端到端延遲 p50／p95 | {o.get('latency_ms_p50', '未測')} ms／"
-        f"{o.get('latency_ms_p95', '未測')} ms |",
-        f"| 首 token 延遲 p50／p95 | {o.get('first_token_ms_p50', '未測')} ms／"
-        f"{o.get('first_token_ms_p95', '未測')} ms |",
+    ]
+
+    def lat(key: str, label: str) -> str:
+        if f"{key}_p50" not in o:
+            return f"| {label} | 未測 |"
+        p50, p95, n = o[f"{key}_p50"], o[f"{key}_p95"], o[f"{key}_n"]
+        return f"| {label}（n={n}） | {p50:.0f} ms／{p95:.0f} ms |"
+
+    lines += [
+        lat("retrieval_ms", "檢索（embedding + 搜尋 + rerank）"),
+        lat("retrieval_refusal_latency_ms", "檢索層拒答，端到端（不呼叫 LLM）"),
+        lat("answered_first_token_ms", "有回答：首 token"),
+        lat("answered_llm_ms", "有回答：LLM 呼叫"),
+        lat("answered_latency_ms", "有回答：端到端"),
     ]
     for who, label in (("generator", "生成"), ("judge", "judge")):
         t = o[f"{who}_tokens"]

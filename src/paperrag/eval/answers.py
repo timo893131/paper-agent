@@ -177,12 +177,22 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             [r.get("correctness") == "correct" for r in ans if not r.get("error")]
         ),
     }
-    lat = [r["latency_ms"] for r in rows if r.get("latency_ms") is not None]
-    ftk = [r["first_token_ms"] for r in rows if r.get("first_token_ms")]
-    for name, xs in (("latency_ms", lat), ("first_token_ms", ftk)):
+    # Latency by path: answers that went through the LLM, and refusals at the retrieval layer
+    # (no LLM call). Mixing them would put the p50 between two different populations.
+    llm_rows = [r for r in rows if not r["refused"] and not r.get("error")]
+    gate = [r for r in rows if r.get("refusal_reason") == "low_retrieval_score"]
+    groups = {
+        "answered_latency_ms": [r["latency_ms"] for r in llm_rows],
+        "answered_first_token_ms": [r["first_token_ms"] for r in llm_rows if r["first_token_ms"]],
+        "answered_llm_ms": [r["llm_ms"] for r in llm_rows if r.get("llm_ms")],
+        "retrieval_ms": [sum((r.get("retrieval_ms") or {}).values()) for r in rows],
+        "retrieval_refusal_latency_ms": [r["latency_ms"] for r in gate],
+    }
+    for name, xs in groups.items():
         if xs:
             out[f"{name}_p50"] = round(percentile(xs, 0.5), 1)
             out[f"{name}_p95"] = round(percentile(xs, 0.95), 1)
+            out[f"{name}_n"] = len(xs)
     for who in ("generator", "judge"):
         u = [r[f"{who}_usage"] for r in rows if r.get(f"{who}_usage")]
         out[f"{who}_tokens"] = {
