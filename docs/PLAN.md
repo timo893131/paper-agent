@@ -171,8 +171,8 @@ query → BM25 + dense 各取 top 50 → RRF 融合 → cross-encoder 重排取 
 | 階段 | 內容 | 我的工作時間（預估） | 需要你做的事 |
 | --- | --- | --- | --- |
 | **0** | 清除歷史大檔案 | 已完成 | — |
-| **1** 骨架（進行中） | 新的套件結構、設定、LLM provider 介面（三家 + Fake，含 tool calling 轉換）、FastAPI 骨架、docker compose、CI（ruff / pytest / docker build）。舊 Streamlit app 移到 `legacy/` 保留對照 | 2–3 小時 | 核准網路白名單（見 §7） |
-| **2** RAG | arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索、reranker、引用與拒答、SSE 串流問答 | 3–4 小時 | — |
+| **1** 骨架（PR #3） | 新的套件結構、設定、LLM provider 介面（三家 + Fake，含 tool calling 轉換）、FastAPI 骨架、docker compose、CI（ruff / pytest / docker build）。舊 Streamlit app 移到 `legacy/` 保留對照 | 2–3 小時 | 核准網路白名單（見 §7） |
+| **2** RAG（進行中） | arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索、reranker、引用與拒答、SSE 串流問答 | 3–4 小時 | — |
 | **3** 評測 | 25 篇語料、約 80 題、validate、檢索評測（實際在這裡跑出數字）、回答品質評測指令 | 3–4 小時 | 抽查約 16 題（30 分鐘）；用你的 key 跑回答品質評測（指令一行，約 15–30 分鐘），回傳 `answer_eval_results.zip` |
 | **4** 微調 | 訓練資料產生、split 檢查、Colab notebook、結果匯入與比較表 | 2–3 小時 | 跑 Colab（約 40–60 分鐘，多數是等待），回傳 `finetune_results.zip`；決定是否推到 HF |
 | **5** Agent | tool calling 多步流程、步驟 trace、SSE、確定性測試（腳本化 Fake LLM）；如果你有提供 key，再附一次真實 run 的 trace | 3 小時 | （選用）用你的 key 跑一次 demo run，回傳 trace zip |
