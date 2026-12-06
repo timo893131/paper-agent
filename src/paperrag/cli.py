@@ -116,6 +116,10 @@ def main(argv: list[str] | None = None) -> int:
             sp.add_argument("-k", type=int, default=8)
             sp.add_argument("--no-rerank", action="store_true")
         sp.set_defaults(func=fn)
+
+    from .eval.cli import add_parser as add_eval_parser
+
+    add_eval_parser(sub)
     args = parser.parse_args(argv)
     return args.func(args)
 

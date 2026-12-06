@@ -127,19 +127,19 @@ query → BM25 + dense 各取 top 50 → RRF 融合 → cross-encoder 重排取 
    - quote 在該頁文字中能逐字找到（經空白與連字號正規化）。
    - 答案不是 quote 的逐字複製。
    - 題目之間去重。
-   - 無解題的關鍵字在語料中 BM25 查不到高分段落。
-3. **人工抽查**：由你分層抽 20%（每種題型都抽到），依 checklist 判斷「題目清楚、答案正確、證據充分」，結果記錄在 `evals/review_log.csv`。抽查不合格率超過 10% 時，重新審該題型的全部題目。README 會寫出抽查比例與結果。
+   - 無解題附 `absent_terms`，這些詞不能出現在 25 篇的任何位置（實作時改成精確的全文比對，比 BM25 分數門檻更嚴格，也不需要另外調門檻）。
+3. **人工抽查**：由你分層抽 20%（每種題型都抽到），依 checklist 判斷「題目清楚、答案正確、證據充分」，直接填在 `evals/review_sample.csv`（方法見 [eval-review.md](eval-review.md)）。抽查不合格率超過 10% 時，重新審該題型的全部題目。README 會寫出抽查比例與結果。
 
 ### 4.3 指標
 - **檢索**（在這個環境就能跑，不需要 LLM key）：
   - Recall@1/5/10、MRR@10、nDCG@10（二元相關）。
   - 比較組合：BM25 only / dense only / hybrid / hybrid + reranker，以及 3 種切塊策略。
-- **回答品質**（需要 LLM key，做成一個指令讓你跑）：
+- **回答品質**（需要 LLM；實際用 Groq 免費額度在這個環境跑，見 decisions D18）：
   - **引用正確率**：被引用的 chunk 中，確實支持該句的比例。先用規則判斷是否和 gold evidence 重疊，其餘交給 LLM judge。
   - **忠實度**：把回答拆成陳述，由 LLM judge 逐條檢查是否被引用文字支持。
   - **拒答**：無解題的正確拒答率，以及有解題的誤拒率。
   - judge 模型和生成模型分開設定，結果檔記錄兩者名稱，降低模型偏好自己答案的偏誤。
-- **結果檔**：每次執行輸出 `results/<run_id>/metrics.json` 與 `config.json`（模型、切塊、commit SHA）。README 的每個數字都附上檔案連結。
+- **結果檔**：每次執行輸出 `results/<kind>/<run_id>/metrics.json` 與 `config.json`（模型、切塊、commit SHA）。README 的每個數字都附上檔案連結。
 
 ---
 
@@ -172,8 +172,8 @@ query → BM25 + dense 各取 top 50 → RRF 融合 → cross-encoder 重排取 
 | --- | --- | --- | --- |
 | **0** | 清除歷史大檔案 | 已完成 | — |
 | **1** 骨架（PR #3） | 新的套件結構、設定、LLM provider 介面（三家 + Fake，含 tool calling 轉換）、FastAPI 骨架、docker compose、CI（ruff / pytest / docker build）。舊 Streamlit app 移到 `legacy/` 保留對照 | 2–3 小時 | 核准網路白名單（見 §7） |
-| **2** RAG（進行中） | arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索、reranker、引用與拒答、SSE 串流問答 | 3–4 小時 | — |
-| **3** 評測 | 25 篇語料、約 80 題、validate、檢索評測（實際在這裡跑出數字）、回答品質評測指令 | 3–4 小時 | 抽查約 16 題（30 分鐘）；用你的 key 跑回答品質評測（指令一行，約 15–30 分鐘），回傳 `answer_eval_results.zip` |
+| **2** RAG（PR #4，已合併） | arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索、reranker、引用與拒答、SSE 串流問答 | 3–4 小時 | — |
+| **3** 評測（PR #5） | 25 篇語料、97 題、validate、檢索評測與回答品質評測（兩者都在這個環境實際跑完，回答用 Groq 免費額度） | 3–4 小時 | 抽查 20 題（約 30–40 分鐘）。回答評測已在這裡跑完，不需要回傳 zip |
 | **4** 微調 | 訓練資料產生、split 檢查、Colab notebook、結果匯入與比較表 | 2–3 小時 | 跑 Colab（約 40–60 分鐘，多數是等待），回傳 `finetune_results.zip`；決定是否推到 HF |
 | **5** Agent | tool calling 多步流程、步驟 trace、SSE、確定性測試（腳本化 Fake LLM）；如果你有提供 key，再附一次真實 run 的 trace | 3 小時 | （選用）用你的 key 跑一次 demo run，回傳 trace zip |
 | **6** 介面與文件 | Streamlit 四頁、Traces 頁、README 產品頁、`docs/interview-notes.md`、截圖與 GIF | 2–3 小時 | — |

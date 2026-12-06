@@ -62,6 +62,9 @@ def point_id(chunk_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, chunk_id))
 
 
+TIE_MARGIN = 10  # extra results fetched so ties at the cut-off are broken deterministically
+
+
 class ChunkStore:
     def __init__(self, client: QdrantClient, collection: str, dim: int):
         self.client = client
@@ -127,6 +130,26 @@ class ChunkStore:
         f = self._filter([arxiv_id]) if arxiv_id else None
         return self.client.count(self.collection, count_filter=f, exact=True).count
 
+    def spans(self, arxiv_ids: list[str]) -> list[tuple[str, int, int]]:
+        """(arxiv_id, char_start, char_end) of every chunk of these papers (for nDCG's ideal)."""
+        self.ensure()
+        out, offset = [], None
+        while True:
+            points, offset = self.client.scroll(
+                self.collection,
+                scroll_filter=self._filter(arxiv_ids),
+                limit=1000,
+                offset=offset,
+                with_payload=["arxiv_id", "char_start", "char_end"],
+                with_vectors=False,
+            )
+            out += [
+                (p.payload["arxiv_id"], p.payload["char_start"], p.payload["char_end"])
+                for p in points
+            ]
+            if offset is None:
+                return out
+
     def search(
         self,
         mode: Mode,
@@ -150,7 +173,19 @@ class ChunkStore:
             if sparse and sparse.indices:
                 prefetch.append(models.Prefetch(query=sparse, using=SPARSE, limit=n, filter=flt))
             kwargs = {"prefetch": prefetch, "query": models.FusionQuery(fusion=models.Fusion.RRF)}
+        # RRF gives many exact ties (same pair of ranks) and Qdrant returns tied points in no
+        # fixed order. Fetch a margin past `limit`, break ties by chunk id, then cut, so the
+        # same query always gets the same ranking (and evaluation runs are repeatable).
         res = self.client.query_points(
-            self.collection, limit=limit, query_filter=flt, with_payload=True, **kwargs
+            self.collection,
+            limit=limit + TIE_MARGIN,
+            query_filter=flt,
+            with_payload=True,
+            **kwargs,
         )
-        return [Hit.from_payload(p.payload or {}, p.score, i + 1) for i, p in enumerate(res.points)]
+        points = sorted(
+            res.points, key=lambda p: (-p.score, str((p.payload or {}).get("chunk_id")))
+        )
+        return [
+            Hit.from_payload(p.payload or {}, p.score, i + 1) for i, p in enumerate(points[:limit])
+        ]

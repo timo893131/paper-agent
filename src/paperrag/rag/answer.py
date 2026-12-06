@@ -38,7 +38,12 @@ nothing else.
 - When sources come from different papers, say which paper each claim comes from.
 - Be concise: a short paragraph, or a short list when the question asks for one."""
 
-_CITE_RE = re.compile(r"\[(S\d+(?:\s*,\s*S\d+)*)\]")
+# Models do not always write [S1]. Variants seen from gpt-oss in the evaluation: 【S1】, ［S1］,
+# 【S2†L10-L15】 (a line-range suffix), [\u200bS2] (zero-width space) and (S1). All are
+# normalised to [S1] before checking; several labels in one bracket are split on commas.
+_LABEL = r"S\d+(?:†[^\]】］)）\s,，;]*)?"
+_CITE_RE = re.compile(rf"[\[【［(（]\s*({_LABEL}(?:\s*[,，;]\s*{_LABEL})*)\s*[\]】］)）]")
+_ZERO_WIDTH = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"))
 
 
 def _pages(h: Hit) -> str:
@@ -66,7 +71,7 @@ def check_citations(text: str, n_sources: int) -> CitationCheck:
 
     def fix(m: re.Match) -> str:
         keep = []
-        for label in re.split(r"\s*,\s*", m.group(1)):
+        for label in re.findall(r"S\d+", m.group(1)):
             n = int(label[1:])
             if 1 <= n <= n_sources:
                 keep.append(f"S{n}")
@@ -76,7 +81,7 @@ def check_citations(text: str, n_sources: int) -> CitationCheck:
                 invalid.append(label)
         return "".join(f"[{k}]" for k in keep)
 
-    cleaned = _CITE_RE.sub(fix, text)
+    cleaned = _CITE_RE.sub(fix, text.translate(_ZERO_WIDTH))
     cleaned = re.sub(r"[ \t]+([.,;:])", r"\1", cleaned)
     return CitationCheck(answer=cleaned.strip(), cited=cited, invalid=invalid)
 
@@ -90,6 +95,8 @@ def citation_payload(n: int, h: Hit) -> dict[str, Any]:
         "page_start": h.page_start,
         "page_end": h.page_end,
         "section": h.section,
+        "char_start": h.char_start,
+        "char_end": h.char_end,
         "text": h.text,
         "score": round(h.score, 4),
     }

@@ -76,16 +76,23 @@ def _tokenizer(name: str) -> HFTokenizer:
     return HFTokenizer(name)
 
 
-def build_rag(s: Settings | None = None) -> RAG:
+def build_rag(
+    s: Settings | None = None,
+    prefix: str | None = None,
+    catalog_table: str = "papers",
+    embedding_model: str | None = None,
+) -> RAG:
+    """prefix / catalog_table / embedding_model override settings (the evaluation uses its own
+    collections and catalog table, and may swap in a fine-tuned embedding model)."""
     s = s or get_settings()
-    embedder = _embedder(s.embedding_model, s.device)
+    embedder = _embedder(embedding_model or s.embedding_model, s.device)
     client = QdrantClient(url=s.qdrant_url, timeout=60)
     return RAG(
-        stores=build_stores(client, s.qdrant_prefix, s.strategies, embedder),
+        stores=build_stores(client, prefix or s.qdrant_prefix, s.strategies, embedder),
         embedder=embedder,
-        tokenizer=_tokenizer(s.embedding_model),
+        tokenizer=_tokenizer(embedding_model or s.embedding_model),
         reranker=_reranker(s.reranker_model, s.device) if s.reranker_model else None,
-        catalog=PostgresCatalog(s.database_url),
+        catalog=PostgresCatalog(s.database_url, table=catalog_table),
         pdf_dir=Path(s.data_dir) / "pdfs",
         default_strategy=s.chunk_strategy,
         candidates=s.retrieval_candidates,

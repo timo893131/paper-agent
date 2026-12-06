@@ -6,13 +6,15 @@ from typing import Literal
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-Provider = Literal["openai", "anthropic", "ollama", "fake"]
+Provider = Literal["openai", "anthropic", "ollama", "openai_compatible", "fake"]
 
 # Defaults checked against each provider's official documentation (see docs/decisions.md).
 DEFAULT_MODELS: dict[str, str] = {
     "openai": "gpt-6-luna",
     "anthropic": "claude-opus-5-5",
     "ollama": "llama3.2",
+    # No default: depends on the server (e.g. Groq: openai/gpt-oss-120b). Set LLM_MODEL.
+    "openai_compatible": "",
     "fake": "fake-echo",
 }
 
@@ -33,6 +35,10 @@ class Settings(BaseSettings):
     # Server-side refusal fallback for the Claude models that support it.
     anthropic_fallbacks: bool = True
     ollama_host: str = "http://localhost:11434"
+    # openai_compatible: e.g. https://api.groq.com/openai/v1 ; the key may be injected by a proxy.
+    llm_base_url: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_max_retries: int = 8  # 429s on free tiers are retried, honouring Retry-After
 
     database_url: str = "postgresql://paperrag:paperrag@localhost:5432/paperrag"
     qdrant_url: str = "http://localhost:6333"
@@ -62,7 +68,10 @@ class Settings(BaseSettings):
 
     @property
     def resolved_model(self) -> str:
-        return self.llm_model or DEFAULT_MODELS[self.llm_provider]
+        model = self.llm_model or DEFAULT_MODELS[self.llm_provider]
+        if not model:
+            raise ValueError(f"LLM_MODEL must be set for LLM_PROVIDER={self.llm_provider}")
+        return model
 
 
 @lru_cache
