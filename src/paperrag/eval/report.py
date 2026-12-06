@@ -25,7 +25,8 @@ def retrieval_tables(run: Path) -> str:
     metrics, cfg = _load(run)
     lines = [
         f"來源：[`{run.as_posix()}/metrics.json`]({run.as_posix()}/metrics.json)"
-        f"（commit `{cfg['git_commit']}`，{cfg['n_questions']} 題中的有解題，"
+        f"（commit `{cfg['git_commit']}`，{cfg['n_questions']} 題中的 "
+        f"{next(iter(metrics['configs'].values()))['n_questions']} 題有解題，"
         f"括號為 bootstrap 95% CI）",
         "",
         "| 切塊 | 檢索 | Recall@1 | Recall@5 | Recall@10 | MRR@10 | nDCG@10 "
