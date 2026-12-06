@@ -1,0 +1,584 @@
+[
+  {
+    "id": "q001",
+    "top_score": 2.7282304763793945,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q002",
+    "top_score": 5.892844200134277,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q003",
+    "top_score": 4.261242389678955,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q004",
+    "top_score": 4.402378559112549,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q005",
+    "top_score": 4.61615514755249,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q006",
+    "top_score": 3.5744407176971436,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q007",
+    "top_score": 3.1288294792175293,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q008",
+    "top_score": 3.382152795791626,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q009",
+    "top_score": 6.573863506317139,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q010",
+    "top_score": 0.8443400859832764,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q011",
+    "top_score": 5.182679653167725,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q012",
+    "top_score": 4.118569850921631,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q013",
+    "top_score": 4.047469615936279,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q014",
+    "top_score": 4.517164707183838,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q015",
+    "top_score": 2.6499404907226562,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q016",
+    "top_score": 5.011994361877441,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q017",
+    "top_score": 2.819336414337158,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q018",
+    "top_score": 5.977890968322754,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q019",
+    "top_score": 4.630568981170654,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q020",
+    "top_score": 4.935017108917236,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q021",
+    "top_score": 6.288035869598389,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q022",
+    "top_score": 4.492142200469971,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q023",
+    "top_score": 6.2163825035095215,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q024",
+    "top_score": 3.9965202808380127,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q025",
+    "top_score": 3.831242561340332,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q026",
+    "top_score": 6.34474515914917,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q027",
+    "top_score": 3.0511057376861572,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q028",
+    "top_score": 8.335466384887695,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q029",
+    "top_score": 4.9182515144348145,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q030",
+    "top_score": 7.440262317657471,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q031",
+    "top_score": 5.6702141761779785,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q032",
+    "top_score": 6.005625247955322,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q033",
+    "top_score": 6.633139133453369,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q034",
+    "top_score": 7.071597576141357,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q035",
+    "top_score": 5.090268135070801,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q036",
+    "top_score": 6.11945915222168,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q037",
+    "top_score": 3.1676809787750244,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q038",
+    "top_score": 2.9736011028289795,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q039",
+    "top_score": 5.824663162231445,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q040",
+    "top_score": 7.808684349060059,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q041",
+    "top_score": 6.842475891113281,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q042",
+    "top_score": 4.204221248626709,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q043",
+    "top_score": 5.697390079498291,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q044",
+    "top_score": 6.54590368270874,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q045",
+    "top_score": 9.140059471130371,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q046",
+    "top_score": 6.438997268676758,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q047",
+    "top_score": 5.631392002105713,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q048",
+    "top_score": 6.387989044189453,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q049",
+    "top_score": 8.076811790466309,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q050",
+    "top_score": 3.2173473834991455,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q051",
+    "top_score": 6.282000541687012,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q052",
+    "top_score": 4.663171291351318,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q053",
+    "top_score": 4.735975742340088,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q054",
+    "top_score": 6.342017650604248,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q055",
+    "top_score": 5.626492977142334,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q056",
+    "top_score": 7.806985855102539,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q057",
+    "top_score": 4.282013893127441,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q058",
+    "top_score": 3.133657455444336,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q059",
+    "top_score": 6.447229385375977,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q060",
+    "top_score": 8.422532081604004,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q061",
+    "top_score": 5.129127025604248,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q062",
+    "top_score": 6.121119499206543,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q063",
+    "top_score": 3.6970043182373047,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q064",
+    "top_score": 8.78923225402832,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q065",
+    "top_score": 3.9705283641815186,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q066",
+    "top_score": 6.811338424682617,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q067",
+    "top_score": 4.472736835479736,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q068",
+    "top_score": 6.840554714202881,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q069",
+    "top_score": 6.444241523742676,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q070",
+    "top_score": 6.593721866607666,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q071",
+    "top_score": 1.5996193885803223,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q072",
+    "top_score": 4.644323348999023,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q073",
+    "top_score": 2.1976943016052246,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q074",
+    "top_score": 5.793704032897949,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q075",
+    "top_score": 4.240015506744385,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q076",
+    "top_score": 4.882324695587158,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q077",
+    "top_score": 5.188652515411377,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q078",
+    "top_score": 7.185332775115967,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q079",
+    "top_score": 4.39236307144165,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q080",
+    "top_score": 6.500553131103516,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q081",
+    "top_score": 4.78331995010376,
+    "answerable": true,
+    "split": "dev"
+  },
+  {
+    "id": "q082",
+    "top_score": 2.717694044113159,
+    "answerable": true,
+    "split": "test"
+  },
+  {
+    "id": "q083",
+    "top_score": -1.9440523386001587,
+    "answerable": false,
+    "split": "dev"
+  },
+  {
+    "id": "q084",
+    "top_score": -0.2340344339609146,
+    "answerable": false,
+    "split": "test"
+  },
+  {
+    "id": "q085",
+    "top_score": -1.5484809875488281,
+    "answerable": false,
+    "split": "dev"
+  },
+  {
+    "id": "q086",
+    "top_score": -4.538469314575195,
+    "answerable": false,
+    "split": "test"
+  },
+  {
+    "id": "q087",
+    "top_score": -3.197282314300537,
+    "answerable": false,
+    "split": "dev"
+  },
+  {
+    "id": "q088",
+    "top_score": -3.3973565101623535,
+    "answerable": false,
+    "split": "test"
+  },
+  {
+    "id": "q089",
+    "top_score": 2.67873215675354,
+    "answerable": false,
+    "split": "dev"
+  },
+  {
+    "id": "q090",
+    "top_score": 4.420624732971191,
+    "answerable": false,
+    "split": "test"
+  },
+  {
+    "id": "q091",
+    "top_score": 2.310214042663574,
+    "answerable": false,
+    "split": "dev"
+  },
+  {
+    "id": "q092",
+    "top_score": 3.066037893295288,
+    "answerable": false,
+    "split": "test"
+  },
+  {
+    "id": "q093",
+    "top_score": 3.680405378341675,
+    "answerable": false,
+    "split": "dev"
+  },
+  {
+    "id": "q094",
+    "top_score": 2.325688600540161,
+    "answerable": false,
+    "split": "test"
+  },
+  {
+    "id": "q095",
+    "top_score": -0.6469555497169495,
+    "answerable": false,
+    "split": "dev"
+  },
+  {
+    "id": "q096",
+    "top_score": 1.1246150732040405,
+    "answerable": false,
+    "split": "test"
+  },
+  {
+    "id": "q097",
+    "top_score": 1.413118600845337,
+    "answerable": false,
+    "split": "dev"
+  }
+]
