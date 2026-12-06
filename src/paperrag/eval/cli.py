@@ -194,6 +194,18 @@ def cmd_sample(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_report(args: argparse.Namespace) -> int:
+    """Print README tables from result directories (default: the latest runs)."""
+    from . import report
+
+    for kind, render in (("retrieval", report.retrieval_tables), ("answer", report.answer_tables)):
+        run = Path(getattr(args, kind)) if getattr(args, kind) else _latest(kind)
+        print(f"### {kind}\n")
+        print(render(run) if run else "未測")
+        print()
+    return 0
+
+
 def add_parser(sub: argparse._SubParsersAction) -> None:
     ev = sub.add_parser("eval", help="evaluation commands").add_subparsers(
         dest="eval_command", required=True
@@ -236,3 +248,8 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     sm.add_argument("--fraction", type=float, default=0.2)
     sm.add_argument("--seed", type=int, default=13)
     sm.set_defaults(func=cmd_sample)
+
+    rp = ev.add_parser("report", help="markdown tables from result files")
+    rp.add_argument("--retrieval", help="results/retrieval/<run> (default: latest)")
+    rp.add_argument("--answer", help="results/answer/<run> (default: latest)")
+    rp.set_defaults(func=cmd_report)
