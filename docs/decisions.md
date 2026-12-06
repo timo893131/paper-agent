@@ -93,3 +93,46 @@
 - Linux 上使用 CPU 版 torch（uv 的 index 設定），避免 CUDA wheel 讓映像檔多出數 GB。
 - uv 的下載快取改放在 BuildKit cache mount。原本快取被寫進映像層，佔了大約 2 GB。
 - Hugging Face 模型快取放在 `appdata` volume，只有第一次啟動需要下載。
+
+## 階段 3：評測
+
+### D18. 用 OpenAI 相容的 Chat Completions provider 接免費模型（Groq）
+- 評測需要真實 LLM 跑近百題，再用另一個模型當 judge。使用者要求免費方案，所以選 Groq 的免費額度：它提供 OpenAI 相容 API，同一個 provider 也能接 vLLM、Together、OpenRouter、LM Studio 等，只要換 `LLM_BASE_URL`。
+- 為什麼不直接重用 `OpenAIProvider`：那個 provider 走 Responses API，相容服務大多只實作 Chat Completions。
+- 處理的差異：
+  - Groq 把 usage 放在 `x_groq.usage`，串流時也要從那裡讀。
+  - 有些推理模型會把思考過程放在 `<think>…</think>` 內輸出，串流時要能跨 chunk 濾掉。
+  - 免費額度每分鐘 token 數很低（實測回應標頭：每個模型每分鐘 8000 token），429 交給 SDK 依 `Retry-After` 重試（`LLM_MAX_RETRIES`，預設 8 次）。
+- key 不進 repo：雲端環境由 proxy 注入，本機放 `.env`（`.env.example` 只有變數名稱）。
+
+### D19. 評測集：鎖定版本的 25 篇論文，gold 由 quote 位置決定
+- `evals/corpus.yaml` 只存 arXiv id、版本和 PDF 的 SHA256，不存 PDF。`paperrag eval corpus` 下載後比對雜湊，不一致就失敗。
+- 評測用獨立的 Qdrant collection（前綴 `eval_`）與 catalog 表（`eval_papers`），不會和使用者自己加的論文混在一起，結果才可重現。
+- 每題的 evidence 是「論文、頁碼、原文 quote」。評測時把 quote 定位到解析後全文的字元區間，**任何 chunk 只要涵蓋 quote 的一半以上就算相關**。因此同一份題目能公平地評 3 種切塊策略，換策略不用重標。
+- 一題有多個 evidence 時，Recall@k 算的是「前 k 名涵蓋了幾成 evidence」，而不是「有沒有命中任一個相關 chunk」，比較題才不會只找到一篇就算滿分。
+- nDCG 的理想排序用「索引中所有相關 chunk」計算（從 Qdrant 取出這些論文所有 chunk 的區間），而不是只看取回的結果。
+
+### D20. 題目由 LLM 撰寫，自動檢查加人工分層抽查
+- 97 題（單篇 72、跨篇比較 10、無解 15）由我在 session 中讀論文撰寫，標記 `author: llm-candidate`。
+- 自動檢查與人工抽查的方法見 [eval-review.md](eval-review.md)。
+- 無解題的設計：題目和語料主題相關（例如問 Matryoshka embedding、Qdrant 參數），讓檢索一定會撈到看似相關的段落，才測得出拒答能力。題目附 `absent_terms`，驗證程式確認這些詞不出現在 25 篇的任何位置。比對是去掉空白後的子字串比對，所以短詞（例如 `DPO`、`LoRA`）容易誤中其他字，題目只用夠長、夠特定的詞。
+
+### D21. 拒答門檻用 dev/test 切分校準
+- 檢索層門檻作用在 reranker 最高分上。題目依題型排序後交錯分成 dev／test 各半；在 dev 上找讓 balanced accuracy（正確拒答率與 1−誤拒率的平均）最高的門檻，平手時選誤拒較少的，最後只在 test 上回報。
+- 只在同一組題目上調門檻再回報，數字會偏樂觀；切開才知道門檻能不能推廣。題目少（無解題 15 題，test 只有 7 題），所以結果附上題數，不只給百分比。
+
+### D22. 回答品質：規則評分加上另一家族的 LLM judge
+- 規則（不需要 LLM，結果確定）：
+  - 引用精確率：被引用的 chunk 中，與 gold evidence 重疊的比例。這是下限，因為非 gold 的 chunk 也可能支持陳述。
+  - 證據召回率：gold evidence 中被至少一個引用涵蓋的比例。
+  - 無效引用：模型編出來、被 `check_citations` 移除的標籤。
+- LLM judge：
+  - 正確性：對照參考答案，判為 correct / partial / incorrect。
+  - 忠實度：把回答拆成原子陳述，只有「它引用的來源確實寫了」才算支持。沒有引用的陳述一律不支持，所以這個指標同時要求「有根據」與「引用對」。
+- judge 使用和生成模型不同家族的模型。MT-Bench 論文（2306.05685，評測語料之一）量到 GPT-4 當 judge 時偏好自己的回答，勝率高 10%；Claude-v1 高 25%。
+- 生成與 judge 在兩個執行緒並行，兩個模型的速率限制可以重疊使用。每題寫完就存檔，中斷後可用 `--resume` 接續。
+
+### D23. 每個結果都能追溯到 commit
+- 結果放在 `results/<kind>/<UTC 時間>-<commit>/`，內含 `config.json`（commit、是否有未提交修改、題目檔與語料檔的雜湊、模型、門檻來源）、`metrics.json`、`per_question.jsonl`。
+- 有未提交的修改時，run id 會帶 `-dirty`。README 只引用乾淨 commit 跑出的結果。
+- 信賴區間用 bootstrap（2000 次，以題目為單位重抽）。題目數不到 100，所以比較兩個設定時要看區間，不能只看平均。

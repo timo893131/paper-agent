@@ -62,6 +62,9 @@ def point_id(chunk_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, chunk_id))
 
 
+TIE_MARGIN = 10  # extra results fetched so ties at the cut-off are broken deterministically
+
+
 class ChunkStore:
     def __init__(self, client: QdrantClient, collection: str, dim: int):
         self.client = client
@@ -170,7 +173,19 @@ class ChunkStore:
             if sparse and sparse.indices:
                 prefetch.append(models.Prefetch(query=sparse, using=SPARSE, limit=n, filter=flt))
             kwargs = {"prefetch": prefetch, "query": models.FusionQuery(fusion=models.Fusion.RRF)}
+        # RRF gives many exact ties (same pair of ranks) and Qdrant returns tied points in no
+        # fixed order. Fetch a margin past `limit`, break ties by chunk id, then cut, so the
+        # same query always gets the same ranking (and evaluation runs are repeatable).
         res = self.client.query_points(
-            self.collection, limit=limit, query_filter=flt, with_payload=True, **kwargs
+            self.collection,
+            limit=limit + TIE_MARGIN,
+            query_filter=flt,
+            with_payload=True,
+            **kwargs,
         )
-        return [Hit.from_payload(p.payload or {}, p.score, i + 1) for i, p in enumerate(res.points)]
+        points = sorted(
+            res.points, key=lambda p: (-p.score, str((p.payload or {}).get("chunk_id")))
+        )
+        return [
+            Hit.from_payload(p.payload or {}, p.score, i + 1) for i, p in enumerate(points[:limit])
+        ]
