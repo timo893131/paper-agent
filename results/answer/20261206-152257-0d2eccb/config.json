@@ -25,5 +25,38 @@
     "model": "qwen/qwen3.8-27b"
   },
   "embedding_model": "BAAI/bge-small-en-v1.5",
-  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "resumes": [
+    {
+      "git_commit": "7b22da8",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-06T15:45:53+00:00"
+    },
+    {
+      "git_commit": "02f5732",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-06T15:54:08+00:00",
+      "judge": {
+        "model": "qwen/qwen3.8-27b",
+        "effort": "none",
+        "max_tokens": 900
+      },
+      "actions": [
+        "recheck_citations",
+        "rejudge",
+        "judge_only"
+      ]
+    },
+    {
+      "git_commit": "02f5732",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-06T16:10:48+00:00",
+      "judge": {
+        "model": "qwen/qwen3.8-27b",
+        "effort": "none",
+        "max_tokens": 900
+      },
+      "actions": []
+    }
+  ]
 }
