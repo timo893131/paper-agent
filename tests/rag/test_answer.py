@@ -36,6 +36,14 @@ def test_check_citations_keeps_valid_and_strips_invalid():
     assert c.answer == "Alpha is 0.5 [S2]. Beta is 3 [S1]. Gamma."
 
 
+def test_check_citations_normalises_full_width_brackets():
+    # gpt-oss writes 【S1】; seen in the answer evaluation, where it hid every citation.
+    c = check_citations("Alpha【S1】. Beta［S2，S3］. Gamma 【 S9 】.", n_sources=3)
+    assert c.cited == [1, 2, 3]
+    assert c.invalid == ["S9"]
+    assert c.answer == "Alpha[S1]. Beta[S2][S3]. Gamma."
+
+
 def test_prompt_numbers_sources_with_paper_and_page(rag):
     hits = rag.retriever().retrieve("batch size", k=2).hits
     prompt = build_prompt("What batch size?", hits)

@@ -38,7 +38,9 @@ nothing else.
 - When sources come from different papers, say which paper each claim comes from.
 - Be concise: a short paragraph, or a short list when the question asks for one."""
 
-_CITE_RE = re.compile(r"\[(S\d+(?:\s*,\s*S\d+)*)\]")
+# Some models (gpt-oss, seen in the evaluation) write 【S1】 or ［S1］ instead of [S1]; they are
+# normalised to [S1] before checking. Several labels in one bracket are split on commas.
+_CITE_RE = re.compile(r"[\[【［]\s*(S\d+(?:\s*[,，;]\s*S\d+)*)\s*[\]】］]")
 
 
 def _pages(h: Hit) -> str:
@@ -66,7 +68,7 @@ def check_citations(text: str, n_sources: int) -> CitationCheck:
 
     def fix(m: re.Match) -> str:
         keep = []
-        for label in re.split(r"\s*,\s*", m.group(1)):
+        for label in re.split(r"\s*[,，;]\s*", m.group(1)):
             n = int(label[1:])
             if 1 <= n <= n_sources:
                 keep.append(f"S{n}")
