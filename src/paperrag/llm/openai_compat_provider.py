@@ -13,6 +13,7 @@ import re
 from collections.abc import Iterator
 from typing import Any
 
+import openai
 from openai import OpenAI
 
 from .base import (
@@ -183,11 +184,21 @@ class OpenAICompatibleProvider:
         )
 
     def complete(self, messages, tools: list[ToolSpec] | None = None, max_tokens=None):
-        return self._parse(
-            self.client.chat.completions.create(**self._request(messages, tools, max_tokens))
-        )
+        try:
+            completion = self.client.chat.completions.create(
+                **self._request(messages, tools, max_tokens)
+            )
+        except openai.APIError as exc:  # after the SDK's own retries
+            raise LLMError(f"{self.name} request failed: {exc}") from exc
+        return self._parse(completion)
 
     def stream(self, messages, max_tokens=None) -> Iterator[StreamEvent]:
+        try:
+            yield from self._stream(messages, max_tokens)
+        except openai.APIError as exc:
+            raise LLMError(f"{self.name} request failed: {exc}") from exc
+
+    def _stream(self, messages, max_tokens=None) -> Iterator[StreamEvent]:
         params = self._request(messages, None, max_tokens)
         params |= {"stream": True, "stream_options": {"include_usage": True}}
         think = _ThinkFilter()

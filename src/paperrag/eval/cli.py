@@ -170,7 +170,14 @@ def cmd_answer(args: argparse.Namespace) -> int:
         "embedding_model": settings.embedding_model,
         "reranker_model": settings.reranker_model,
     }
-    metrics = answers.run(engine, judge_llm, questions, locators, out, info)
+    metrics = answers.run(
+        engine, judge_llm, questions, locators, out, info, generate=not args.judge_only
+    )
+    if not metrics["complete"]:
+        print(
+            f"INCOMPLETE: {len(metrics['missing_answers'])} unanswered, "
+            f"{len(metrics['unjudged'])} unjudged; continue with --resume {out}"
+        )
     o = metrics["overall"]
     print(
         f"correct refusal {o['correct_refusal_rate']['value']}  "
@@ -239,6 +246,7 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     a.add_argument("--no-judge", action="store_true")
     a.add_argument("--ids", nargs="*", help="only these question ids")
     a.add_argument("--resume", help="results/answer/<run> to continue")
+    a.add_argument("--judge-only", action="store_true", help="with --resume: only judge")
     a.set_defaults(func=cmd_answer)
 
     sm = ev.add_parser("sample", help="stratified sample for the human spot check")

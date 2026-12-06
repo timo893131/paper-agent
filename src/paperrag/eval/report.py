@@ -68,6 +68,11 @@ def answer_tables(run: Path) -> str:
         lo, hi = x["ci95"]
         return f"{x['value']:.3f} ({lo:.2f}–{hi:.2f}, n={x['n']})"
 
+    if not metrics.get("complete", True):
+        return (
+            f"未完成（{run.as_posix()}：{len(metrics['missing_answers'])} 題未回答、"
+            f"{len(metrics['unjudged'])} 題未評分），不列出數字"
+        )
     gen = cfg["generator"]
     judge = (cfg.get("judge") or {}).get("model", "無")
     lines = [

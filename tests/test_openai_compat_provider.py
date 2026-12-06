@@ -3,7 +3,7 @@ import openai
 import pytest
 
 from paperrag.config import Settings
-from paperrag.llm import LLMRefusal, Message, ToolCall, ToolSpec, get_llm
+from paperrag.llm import LLMError, LLMRefusal, Message, ToolCall, ToolSpec, get_llm
 from paperrag.llm.openai_compat_provider import (
     OpenAICompatibleProvider,
     _ThinkFilter,
@@ -152,6 +152,18 @@ def test_429_is_retried_with_retry_after():
 
     assert make(handler, max_retries=2).complete([Message("user", "q")]).text == "ok"
     assert len(calls) == 2
+
+
+def test_exhausted_quota_becomes_llm_error_in_complete_and_stream():
+    # e.g. Groq's daily token limit: retries cannot help, callers must get an LLMError.
+    def handler(request):
+        return httpx2.Response(429, json={"error": {"message": "tokens per day (TPD)"}})
+
+    llm = make(handler)
+    with pytest.raises(LLMError, match="TPD"):
+        llm.complete([Message("user", "q")])
+    with pytest.raises(LLMError, match="TPD"):
+        list(llm.stream([Message("user", "q")]))
 
 
 def test_content_filter_is_a_refusal():

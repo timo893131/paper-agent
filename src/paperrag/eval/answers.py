@@ -186,6 +186,16 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def _needs_judge(row: dict[str, Any], judge_llm: LLMProvider | None) -> bool:
+    return (
+        judge_llm is not None
+        and row["type"] != "unanswerable"
+        and not row["refused"]
+        and not row.get("error")
+        and "correctness" not in row
+    )
+
+
 def run(
     engine: AnswerEngine,
     judge_llm: LLMProvider | None,
@@ -194,18 +204,28 @@ def run(
     out_dir: Path,
     info: dict[str, Any],
     progress=print,
+    generate: bool = True,
 ) -> dict[str, Any]:
-    """Rows go to per_question.jsonl as they finish; an interrupted run resumes from it."""
+    """Rows go to per_question.jsonl as they finish. A rerun on the same directory keeps every
+    generated answer and only generates what is missing and judges what is unjudged, so an
+    exhausted daily quota costs no work. Generation stops at the first LLM error (the SDK has
+    already retried by then: the quota is gone or the service is down)."""
     answers_path = out_dir / "per_question.jsonl"
-    done: dict[str, dict[str, Any]] = {}
+    rows: dict[str, dict[str, Any]] = {}
     if answers_path.exists():
         for line in answers_path.read_text().splitlines():
             r = json.loads(line)
-            if not r.get("error") and (judge_llm is None or r["refused"] or "correctness" in r):
-                done[r["id"]] = r
-    (out_dir / "config.json").write_text(json.dumps(info, indent=2))
+            if not r.get("error"):
+                rows[r["id"]] = r
+    config_path = out_dir / "config.json"
+    if config_path.exists():  # resuming: keep the original config, record the resume
+        first = json.loads(config_path.read_text())
+        first.setdefault("resumes", []).append(
+            {k: info[k] for k in ("git_commit", "git_dirty", "timestamp_utc") if k in info}
+        )
+        info = first
+    config_path.write_text(json.dumps(info, indent=2))
     lock = threading.Lock()
-    rows: dict[str, dict[str, Any]] = dict(done)
 
     def save() -> None:
         with lock:
@@ -213,6 +233,7 @@ def run(
             answers_path.write_text("".join(json.dumps(r) + "\n" for r in ordered))
 
     def judge_job(q: Question, row: dict[str, Any]) -> None:
+        row.pop("judge_error", None)
         try:
             verdict, resp = judge(judge_llm, q, row["answer"], row["citations"])
             row["judge_usage"] = {
@@ -224,18 +245,24 @@ def run(
             grade_row(row, verdict)
         except (LLMError, ValueError) as exc:
             row["judge_error"] = str(exc)[:300]
-        with lock:
-            rows[q.id] = row
         save()
         verdict_text = row.get("correctness", "judge error")
         progress(f"  judged {q.id}: {verdict_text}, faithfulness {row.get('faithfulness')}")
 
+    by_id = {q.id: q for q in questions}
     pool = ThreadPoolExecutor(max_workers=1)
-    for q in questions:
-        if q.id in done:
+    for r in list(rows.values()):
+        if r["id"] in by_id and _needs_judge(r, judge_llm):
+            pool.submit(judge_job, by_id[r["id"]], r)
+
+    for q in questions if generate else []:
+        if q.id in rows:
             continue
         a = engine.answer(q.question)
         meta = a.meta
+        if meta.get("error"):
+            progress(f"{q.id}: generation failed, stopping (rerun with --resume): {meta['error']}")
+            break
         row: dict[str, Any] = {
             "id": q.id,
             "type": q.type,
@@ -244,7 +271,6 @@ def run(
             "answer": a.answer,
             "refused": a.refused,
             "refusal_reason": a.refusal_reason,
-            "error": meta.get("error"),
             "citations": a.citations,
             "invalid_citations": a.invalid_citations,
             "top_score": (meta.get("retrieval", {}).get("hits") or [{}])[0].get("score"),
@@ -263,19 +289,25 @@ def run(
         with lock:
             rows[q.id] = row
         save()
-        if q.answerable and not a.refused and not row["error"] and judge_llm is not None:
+        if _needs_judge(row, judge_llm):
             pool.submit(judge_job, q, row)
     pool.shutdown(wait=True)
     save()
 
     ordered = [rows[q.id] for q in questions if q.id in rows]
+    missing = [q.id for q in questions if q.id not in rows]
+    unjudged = [r["id"] for r in ordered if _needs_judge(r, judge_llm)]
     metrics = {
+        # README numbers come only from complete runs; partial ones say what is missing
+        "complete": not missing and not unjudged,
+        "missing_answers": missing,
+        "unjudged": unjudged,
         "overall": summarize(ordered),
         "by_type": {
             t: summarize([r for r in ordered if r["type"] == t])
             for t in ("single", "comparison", "unanswerable")
         },
-        "judge_errors": sum(1 for r in ordered if r.get("judge_error")),
+        "judge_errors": len(unjudged),
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
     return metrics

@@ -226,3 +226,52 @@ def test_review_sample_is_stratified_and_reproducible(tmp_path):
     assert review["question_clear"] == {"yes": 1, "filled": 1}
     assert review["questions_needing_fix"] == [rows[0]["id"]]
     json.dumps(review)
+
+
+# ---- answer run: resume after an exhausted quota ----------------------------------------------
+class StubEngine:
+    def __init__(self, fail_after: int):
+        self.calls, self.fail_after = 0, fail_after
+
+    def answer(self, question):
+        from paperrag.rag.answer import Answer
+
+        self.calls += 1
+        if self.calls > self.fail_after:
+            return Answer(question, "", False, None, [], [], None, {"error": "429 TPD"})
+        return Answer(question, "Yes [S1].", False, None, [], [], None, {"latency_ms": 1.0})
+
+
+class StubJudge:
+    def __init__(self):
+        self.calls = 0
+
+    def complete(self, messages, tools=None, max_tokens=None):
+        from paperrag.llm import LLMResponse, Usage
+
+        self.calls += 1
+        text = '{"correctness": "correct", "claims": [{"claim": "c", "supported": true}]}'
+        return LLMResponse(text, [], Usage(10, 5), "fake", "judge", "end")
+
+
+def test_answer_run_stops_on_quota_and_resumes_without_regenerating(tmp_path, paper):
+    from paperrag.eval import answers
+
+    locs = {"p": Locator(paper)}
+    qs = [q(f"q{i}") for i in range(4)]
+    first = answers.run(StubEngine(fail_after=2), None, qs, locs, tmp_path, {"run": 1}, print)
+    assert not first["complete"] and first["missing_answers"] == ["q2", "q3"]
+
+    # judge-only pass on the saved answers: no generation at all
+    engine, judge_llm = StubEngine(fail_after=0), StubJudge()
+    second = answers.run(engine, judge_llm, qs, locs, tmp_path, {"run": 2}, print, generate=False)
+    assert engine.calls == 0 and judge_llm.calls == 2
+    assert second["missing_answers"] == ["q2", "q3"] and second["unjudged"] == []
+
+    # quota back: only the two missing questions are generated, then judged
+    engine = StubEngine(fail_after=10)
+    third = answers.run(engine, judge_llm, qs, locs, tmp_path, {"run": 3}, print)
+    assert engine.calls == 2 and judge_llm.calls == 4
+    assert third["complete"] and third["overall"]["correct"]["value"] == 1.0
+    cfg = json.loads((tmp_path / "config.json").read_text())
+    assert cfg["run"] == 1 and len(cfg["resumes"]) == 2
