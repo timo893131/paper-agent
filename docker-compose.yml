@@ -6,6 +6,7 @@ x-app-env: &app-env
   LLM_PROVIDER: ${LLM_PROVIDER:-fake}
   LLM_MODEL: ${LLM_MODEL:-}
   LLM_EFFORT: ${LLM_EFFORT:-}
+  LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-}
   OPENAI_API_KEY: ${OPENAI_API_KEY:-}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   OLLAMA_HOST: ${OLLAMA_HOST:-http://ollama:11434}
@@ -18,6 +19,9 @@ x-app-env: &app-env
   CHUNK_STRATEGY: ${CHUNK_STRATEGY:-}
   INDEX_STRATEGIES: ${INDEX_STRATEGIES:-}
   REFUSAL_MIN_SCORE: ${REFUSAL_MIN_SCORE:-}
+  AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-}
+  AGENT_ALLOW_INGEST: ${AGENT_ALLOW_INGEST:-}
+  TRACE_BACKEND: ${TRACE_BACKEND:-}
 
 services:
   postgres:
@@ -65,7 +69,7 @@ services:
   ui:
     build: .
     image: paperrag:local
-    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--browser.gatherUsageStats", "false"]
+    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--browser.gatherUsageStats", "false", "--client.toolbarMode", "minimal"]
     environment:
       PAPERRAG_API_URL: http://api:8000
     depends_on:

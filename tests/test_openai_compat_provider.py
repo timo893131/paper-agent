@@ -189,3 +189,54 @@ def test_factory_requires_base_url_and_model():
         )
     )
     assert llm.name == "openai_compatible" and llm.model == "openai/gpt-oss-120b"
+
+
+def test_rate_limit_retries_are_counted_on_the_response():
+    from paperrag.llm import http_stats
+
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        if len(calls) == 1:
+            return httpx2.Response(429, headers={"retry-after-ms": "10"}, json={"error": {}})
+        return httpx2.Response(200, json=completion({"role": "assistant", "content": "ok"}))
+
+    client = openai.OpenAI(
+        api_key="proxy-injected",
+        base_url="http://groq.test/openai/v1",
+        max_retries=2,
+        http_client=httpx2.Client(
+            transport=httpx2.MockTransport(handler), event_hooks=http_stats.event_hooks()
+        ),
+    )
+    p = OpenAICompatibleProvider("openai/gpt-oss-120b", client=client)
+    r = p.complete([Message(role="user", content="hi")])
+    assert r.text == "ok"
+    assert r.http["attempts"] == 2 and r.http["rate_limited"] == 1
+    assert r.http["retry_wait_ms"] > 0
+    # outside a tracked call nothing is recorded, and a new call starts from zero
+    assert p.complete([Message(role="user", content="hi")]).http["attempts"] == 1
+
+
+def test_a_failed_call_carries_its_http_attempts():
+    from paperrag.llm import http_stats
+
+    def handler(request):
+        return httpx2.Response(429, headers={"retry-after-ms": "5"}, json={"error": {}})
+
+    client = openai.OpenAI(
+        api_key="proxy-injected",
+        base_url="http://groq.test/openai/v1",
+        max_retries=2,
+        http_client=httpx2.Client(
+            transport=httpx2.MockTransport(handler), event_hooks=http_stats.event_hooks()
+        ),
+    )
+    p = OpenAICompatibleProvider("openai/gpt-oss-120b", client=client)
+    with pytest.raises(LLMError) as info:
+        p.complete([Message(role="user", content="hi")])
+    assert info.value.http["attempts"] == 3 and info.value.http["rate_limited"] == 3
+    with pytest.raises(LLMError) as info:
+        list(p.stream([Message(role="user", content="hi")]))
+    assert info.value.http["attempts"] == 3

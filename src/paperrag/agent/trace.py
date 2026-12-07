@@ -1,5 +1,7 @@
-"""Run traces: every LLM call and tool call of an agent run, with inputs, outputs, latency,
-tokens and cost. Stored as one JSON file per run so a run can be inspected after the fact."""
+"""Run traces: every retrieval, LLM call and tool call of a request, with inputs, outputs,
+latency, tokens, cost and HTTP retries. Agent runs and plain RAG questions (`kind`) share the
+format, so one page shows both. Stored in Postgres by the API (see `paperrag.querylog`) and as
+one JSON file per run next to evaluation results."""
 
 from __future__ import annotations
 
@@ -9,7 +11,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
-StepKind = Literal["llm", "tool"]
+StepKind = Literal["retrieval", "llm", "tool"]
 Status = Literal["answered", "refused", "error"]
 
 
@@ -17,13 +19,14 @@ Status = Literal["answered", "refused", "error"]
 class Step:
     index: int
     kind: StepKind
-    name: str  # model name for "llm", tool name for "tool"
+    name: str  # model name for "llm", tool name for "tool", retrieval mode for "retrieval"
     latency_ms: float
     input: dict[str, Any]
     output: dict[str, Any]
     usage: dict[str, int] | None = None
     cost_usd: float | None = None
     error: str | None = None
+    http: dict[str, Any] | None = None  # LLM steps: attempts, rate_limited, retry_wait_ms
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -46,11 +49,13 @@ class Trace:
     budget_exhausted: bool = False
     latency_ms: float | None = None
     error: str | None = None
+    kind: str = "agent"  # "agent" or "ask"
 
     def totals(self) -> dict[str, Any]:
         llm = [s for s in self.steps if s.kind == "llm"]
         usage = [s.usage for s in llm if s.usage]
         costs = [s.cost_usd for s in llm]
+        http = [s.http for s in llm if s.http]
         return {
             "llm_calls": len(llm),
             "tool_calls": sum(1 for s in self.steps if s.kind == "tool"),
@@ -62,6 +67,13 @@ class Trace:
             "cost_usd": round(sum(costs), 6) if costs and None not in costs else None,
             "llm_ms": round(sum(s.latency_ms for s in llm), 1),
             "tool_ms": round(sum(s.latency_ms for s in self.steps if s.kind == "tool"), 1),
+            "retrieval_ms": round(
+                sum(s.latency_ms for s in self.steps if s.kind == "retrieval"), 1
+            ),
+            # None when no call recorded its HTTP attempts (e.g. the fake or Ollama provider)
+            "http_attempts": sum(h["attempts"] for h in http) if http else None,
+            "rate_limited": sum(h["rate_limited"] for h in http) if http else None,
+            "retry_wait_ms": round(sum(h["retry_wait_ms"] for h in http), 1) if http else None,
         }
 
     def to_dict(self) -> dict[str, Any]:

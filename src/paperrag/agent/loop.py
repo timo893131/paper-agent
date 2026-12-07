@@ -33,7 +33,7 @@ separately (search_papers with arxiv_ids) so that every part of the question has
 evidence.
 - If a search does not find what you need, search again with other wording (the paper's own \
 terms) before concluding that the information is missing.
-- Use search_arxiv and ingest_paper only when the question needs a paper that is not indexed.
+{{arxiv_rule}}
 - Stop searching once the passages answer every part of the question.
 
 The answer:
@@ -45,6 +45,20 @@ The answer:
 - If the passages contain none of the information needed, reply with exactly {SENTINEL} and \
 nothing else.
 - Be concise: a short paragraph, or a short list when the question asks for one."""
+
+# Name only the tools a run offers: a model told about a tool it was not given tries to call
+# it anyway (seen in a real run with ingesting off; the provider rejects the call).
+ARXIV_RULE = {
+    True: "- Use search_arxiv and ingest_paper only when the question needs a paper that is "
+    "not indexed.",
+    False: "- Papers cannot be added in this run. Use search_arxiv only to check whether a "
+    "paper the question needs exists; if it is not indexed, say so in the answer.",
+}
+
+
+def system_prompt(allow_ingest: bool) -> str:
+    return SYSTEM_PROMPT.replace("{arxiv_rule}", ARXIV_RULE[allow_ingest])
+
 
 BUDGET_PROMPT = (
     "The step budget is used up. Do not call tools. Write the final answer now from the "
@@ -109,7 +123,7 @@ class Agent:
         yield "start", {k: v for k, v in asdict(trace).items() if k != "steps"}
         specs = self.tools.specs()
         messages = [
-            Message(role="system", content=SYSTEM_PROMPT),
+            Message(role="system", content=system_prompt(cfg.allow_ingest)),
             Message(role="user", content=question),
         ]
         tool_calls = tokens = 0
@@ -145,6 +159,7 @@ class Agent:
                             {"messages": len(messages), "attempt": attempt + 1},
                             {},
                             error=str(exc)[:500],
+                            http=exc.http,
                         )
                     )
                     yield "step", trace.steps[-1]
@@ -169,6 +184,7 @@ class Agent:
                 },
                 usage=_usage(resp.usage),
                 cost_usd=cost_usd(resp.provider, resp.model, resp.usage),
+                http=resp.http,
             )
             trace.steps.append(step)
             yield "step", step

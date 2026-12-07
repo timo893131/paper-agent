@@ -69,6 +69,9 @@ class LLMResponse:
     model: str
     stop_reason: StopReason
     raw: Any = None  # provider-native assistant output, see Message.raw
+    # HTTP attempts behind this call (attempts, rate_limited, server_errors, retry_wait_ms),
+    # see http_stats; None when the provider does not record them.
+    http: dict[str, Any] | None = None
 
     def as_message(self) -> Message:
         return Message(
@@ -89,6 +92,9 @@ class StreamEvent:
 
 class LLMError(RuntimeError):
     """A provider call failed or returned something unusable."""
+
+    # HTTP attempts behind the failed call, when the provider records them (see http_stats)
+    http: dict[str, Any] | None = None
 
 
 class LLMRefusal(LLMError):

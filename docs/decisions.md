@@ -221,3 +221,44 @@
 ### D39. 調 prompt 只看 dev 題
 - 第一次用真實模型跑 q073（dev 題）時，agent 沒有先查論文 id 就搜尋，漏掉三篇中的一篇，最後整題拒答。據此在 prompt 加了三條一般性規則：先用 `list_papers` 查 id、找不到時換說法再搜、只能回答部分時就回答部分（一般 RAG 的 prompt 本來就有最後一條）。
 - 調整只看 dev 的比較題（q073、q075、q077、q079、q081，沿用階段 3 的 dev/test 切分），test 的比較題在 prompt 定案後才跑，分開回報。題目少，所以結果附上題數。
+
+## 階段 6：可觀測性、介面與文件
+
+### D40. 查詢紀錄搬進 Postgres，一般 RAG 也存成 trace
+- **決定**：API 收到的每個問題（`/v1/ask`）和每次 agent 執行都寫進 Postgres 的 `query_log` 表。表上有摘要欄位（種類、狀態、延遲、token、成本、HTTP 重試），完整 trace 放在一個 jsonb 欄位。一般 RAG 的回答也轉成同一種 trace 格式：一個檢索步驟加一個 LLM 步驟。
+- **理由**：
+  - D37 預告過，等需要跨 run 查詢時才搬。Traces 頁要依種類與狀態篩選，還要算最近 N 次的延遲 p50/p95、token、被限流的次數，這些都是跨 run 的查詢。摘要欄位加上索引就能做，不必每次讀進所有 JSON。
+  - 兩種請求共用一種格式，同一個頁面、同一套統計就能涵蓋兩者，也能直接比較兩者的代價。
+- **取捨**：
+  - 統計（百分位數等）在 Python 端計算，SQL 只負責篩選和排序。這樣檔案版和 Postgres 版用同一段程式，結果一定一致。資料量大時應該改成在 SQL 裡算。
+  - 寫入失敗只記 log，不影響已經送給使用者的答案（`save_quietly`）。
+  - 評測結果附帶的 trace 仍然是檔案（`results/answer/<run>/traces/`），因為它們要跟著結果一起進 repo。
+  - 測試預設用檔案版（`TRACE_BACKEND=file`），Postgres 版由 integration 測試涵蓋。
+
+### D41. 記錄每次 LLM 呼叫背後的 HTTP 重試
+- **決定**：三個雲端 provider 的 HTTP client 都掛上 httpx event hook，記錄每次呼叫實際送出幾次請求、收到幾次 429 和 5xx，以及從第一次到最後一次請求間隔多久。結果放在 `LLMResponse.http`，並寫進 trace 的 LLM 步驟。
+- **理由**：
+  - 階段 3 的回答評測中，LLM 呼叫的 p50 約 20 秒，最快的一次卻不到 1 秒。當時推測時間多半花在 SDK 自動重試 429，但結果檔沒有記錄重試次數，無法證實（README「回答品質」）。
+  - 不自己重寫重試邏輯：SDK 已經會讀 Retry-After，只缺一個計數器。
+- **細節**：一次 SDK 呼叫（含所有重試）都在同一個 thread 上完成，所以用 thread-local 存計數器，同時處理的其他請求不會混進來。串流呼叫只追蹤到收到第一個 chunk 為止，因為重試只會發生在那之前。
+- **限制**：Ollama 是本機服務、不會被限流，所以沒有記錄（顯示「未記錄」）。本階段之前的結果檔也沒有這些欄位，不回頭補。
+
+### D42. 介面：六頁，評測頁直接讀結果檔
+- **決定**：Streamlit 拆成六頁：Ask、Agent、Papers、Retrieval、Traces、Evaluation。前四頁和 Traces 是 API 的 client。Evaluation 頁直接讀 repo 裡的 `results/`，每張表下方標示來源檔，題目沒跑完時會明確寫出「未測」。
+- **理由**：
+  - 評測數字是已經 commit 的檔案，不是服務的狀態。直接讀檔有兩個好處：沒有 API 和 LLM key 也能看評測；畫面上的數字一定和 README 引用的是同一個檔案。
+  - 讀檔的邏輯放在 `paperrag.eval.browse`，只讀不算。測試用 Streamlit 的 AppTest，對真實的結果檔把頁面跑一次。
+- **取捨**：image 多了 `results/`（約 3 MB）。Streamlit 外觀有限，但這個專案的重點是後端與評測（PLAN §8 的決定）。
+
+### D43. 截圖用真實執行，不做假資料
+- README 的截圖是本機用 docker compose 的 Postgres 與 Qdrant、索引評測用的 25 篇論文、Groq `openai/gpt-oss-120b` 實際跑出來的畫面，截圖時間與設定記在 `docs/screenshots/README.md`。截圖中的回答與延遲只是單次執行的例子，不是評測結果。
+
+### D44. Agent 只跟模型提起這次執行真的有的工具
+- **發現**：截圖用的實際執行中（gpt-oss-20b，關閉 ingest），模型把 DPR 的 arXiv id 記錯成 2004.08909：
+  - 工具原本對沒有索引的 id 靜靜地回傳 0 筆，模型就換說法連搜三次，把預算用完。
+  - 改成回錯誤之後，錯誤訊息和 system prompt 都提到 `ingest_paper`，但這次執行沒有提供這個工具。模型照樣嘗試呼叫，兩次都被 Groq 以 400 拒絕。
+  - 兩次執行的 trace 都在本機的 query log；截圖見 `docs/screenshots/`。
+- **決定**：
+  - `search_papers` 遇到沒有索引的 id 時直接回錯誤，指出是哪些 id，並提示用 `list_papers` 查。
+  - 錯誤訊息與 system prompt 只提這次執行有提供的工具。關閉 ingest 時，prompt 改說「這次執行不能加入論文」。
+- **對既有結果的影響**：階段 5 的 Agent 評測是在關閉 ingest 的情況下跑的，當時的 prompt 仍提到 `ingest_paper`。這次修改會改變評測時的 prompt，但**沒有重跑評測，影響未測**。README 的 Agent 結果仍是舊 prompt 的結果。

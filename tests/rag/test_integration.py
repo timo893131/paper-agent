@@ -4,6 +4,7 @@
 import os
 import uuid
 
+import psycopg
 import pytest
 from qdrant_client import QdrantClient
 
@@ -61,3 +62,26 @@ def test_qdrant_server_hybrid_search(tmp_path):
         rag.catalog.delete(pid)
         for s in stores.values():
             client.delete_collection(s.collection)
+
+
+def test_postgres_query_log_roundtrip():
+    from paperrag.agent.trace import Step, Trace
+    from paperrag.querylog import PostgresTraceStore
+
+    store = PostgresTraceStore(DSN)
+    run_id = uuid.uuid4().hex[:12]
+    t = Trace(
+        run_id, "q?", "2026-12-07T00:00:00+00:00", "fake", "m", {"mode": "hybrid"}, kind="ask"
+    )
+    t.status, t.latency_ms, t.answer = "answered", 12.5, "a [S1]"
+    usage = {"input_tokens": 7, "output_tokens": 3, "cache_read_tokens": 0}
+    t.steps.append(Step(1, "llm", "m", 9.0, {}, {}, usage=usage, cost_usd=None))
+    store.save(t)
+    t.answer = "b"
+    store.save(t)  # upsert
+    assert store.get(run_id)["answer"] == "b"
+    row = next(r for r in store.list(limit=500, kind="ask") if r["run_id"] == run_id)
+    assert row["input_tokens"] == 7 and row["status"] == "answered"
+    assert row["started_at"].startswith("2026-12-07")
+    with psycopg.connect(DSN) as conn:  # do not leave a test row in a developer's query log
+        conn.execute("DELETE FROM query_log WHERE run_id = %s", (run_id,))

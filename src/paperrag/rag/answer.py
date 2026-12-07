@@ -213,7 +213,12 @@ class AnswerEngine:
                     final = ev.response
         except LLMError as exc:
             yield "error", {"message": str(exc)}
-            yield done(refused=False, error=str(exc))
+            yield done(
+                refused=False,
+                error=str(exc),
+                llm_ms=round((time.perf_counter() - t_llm) * 1000, 1),
+                http=exc.http,
+            )
             return
 
         text = final.text if final else "".join(buffer)
@@ -232,6 +237,7 @@ class AnswerEngine:
                     "cache_read_tokens": final.usage.cache_read_tokens,
                 },
                 "cost_usd": cost_usd(final.provider, final.model, final.usage),
+                "http": final.http,
             }
         if text.strip().startswith(SENTINEL):
             yield "refusal", {"reason": "model_insufficient_evidence", "message": REFUSAL_TEXT}
