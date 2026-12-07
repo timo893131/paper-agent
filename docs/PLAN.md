@@ -175,7 +175,7 @@ query → BM25 + dense 各取 top 50 → RRF 融合 → cross-encoder 重排取 
 | **2** RAG（PR #4，已合併） | arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索、reranker、引用與拒答、SSE 串流問答 | 3–4 小時 | — |
 | **3** 評測（PR #5） | 25 篇語料、97 題、validate、檢索評測與回答品質評測（兩者都在這個環境實際跑完，回答用 Groq 免費額度） | 3–4 小時 | 抽查 20 題（約 30–40 分鐘）。回答評測已在這裡跑完，不需要回傳 zip |
 | **4** 微調（PR #6） | 訓練資料產生、split 檢查、Colab notebook、結果匯入與比較表 | 2–3 小時 | 跑 Colab（約 40–60 分鐘，多數是等待），回傳 `finetune_results.zip`；決定是否推到 HF |
-| **5** Agent | tool calling 多步流程、步驟 trace、SSE、確定性測試（腳本化 Fake LLM）；如果你有提供 key，再附一次真實 run 的 trace | 3 小時 | （選用）用你的 key 跑一次 demo run，回傳 trace zip |
+| **5** Agent（PR #8） | tool calling 多步流程、步驟 trace、SSE、確定性測試（腳本化 Fake LLM）；如果你有提供 key，再附一次真實 run 的 trace | 3 小時 | （選用）用你的 key 跑一次 demo run，回傳 trace zip |
 | **6** 介面與文件 | Streamlit 四頁、Traces 頁、README 產品頁、`docs/interview-notes.md`、截圖與 GIF | 2–3 小時 | — |
 
 說明：我的時間指的是這個 session 實際工作的時間。總數預估約 15–20 小時，會分散在多次對話完成。

@@ -1,0 +1,438 @@
+{
+ "run_id": "5a32490017c1",
+ "question": "How many retrieved passages do Fusion-in-Decoder and Atlas use per question?",
+ "started_at": "2026-12-07T07:14:26+00:00",
+ "provider": "openai_compatible",
+ "model": "openai/gpt-oss-120b",
+ "config": {
+  "max_steps": 8,
+  "max_tool_calls": 16,
+  "max_total_tokens": 60000,
+  "max_tokens": null,
+  "allow_ingest": false,
+  "max_ingest": 3,
+  "search_k": 6,
+  "scope": null
+ },
+ "steps": [
+  {
+   "index": 1,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 4712.5,
+   "input": {
+    "messages": 2,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "list_papers",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 94,
+    "output_tokens": 35,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 2,
+   "kind": "tool",
+   "name": "list_papers",
+   "latency_ms": 12.5,
+   "input": {},
+   "output": {
+    "papers": [
+     {
+      "arxiv_id": "1901.04085",
+      "title": "Passage Re-ranking with BERT",
+      "published": "2019-01-13"
+     },
+     {
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "published": "2019-08-27"
+     },
+     {
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "published": "2020-02-10"
+     },
+     {
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "published": "2020-04-10"
+     },
+     {
+      "arxiv_id": "2004.12832",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "published": "2020-04-27"
+     },
+     {
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "published": "2020-05-22"
+     },
+     {
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "published": "2020-07-02"
+     },
+     {
+      "arxiv_id": "2104.08663",
+      "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "published": "2021-04-17"
+     },
+     {
+      "arxiv_id": "2112.04426",
+      "title": "Improving language models by retrieving from trillions of tokens",
+      "published": "2021-12-08"
+     },
+     {
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "published": "2021-12-16"
+     },
+     {
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "published": "2022-08-05"
+     },
+     {
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "published": "2022-10-06"
+     },
+     {
+      "arxiv_id": "2210.07316",
+      "title": "MTEB: Massive Text Embedding Benchmark",
+      "published": "2022-10-13"
+     },
+     {
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "published": "2022-12-07"
+     },
+     {
+      "arxiv_id": "2212.10496",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "published": "2022-12-20"
+     },
+     {
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "published": "2023-02-09"
+     },
+     {
+      "arxiv_id": "2305.14251",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "published": "2023-05-23"
+     },
+     {
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "published": "2023-06-09"
+     },
+     {
+      "arxiv_id": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "published": "2023-07-06"
+     },
+     {
+      "arxiv_id": "2309.07597",
+      "title": "C-Pack: Packed Resources For General Chinese Embeddings",
+      "published": "2023-09-14"
+     },
+     {
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "published": "2023-09-26"
+     },
+     {
+      "arxiv_id": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "published": "2023-10-17"
+     },
+     {
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "published": "2023-11-16"
+     },
+     {
+      "arxiv_id": "2401.15884",
+      "title": "Corrective Retrieval Augmented Generation",
+      "published": "2024-01-29"
+     },
+     {
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "published": "2024-04-24"
+     }
+    ],
+    "count": 25
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 3,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 9419.8,
+   "input": {
+    "messages": 4,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "k": 5,
+       "query": "Fusion-in-Decoder retrieved passages per question"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 1138,
+    "output_tokens": 62,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 4,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 1947.5,
+   "input": {
+    "k": 5,
+    "query": "Fusion-in-Decoder retrieved passages per question"
+   },
+   "output": {
+    "query": "Fusion-in-Decoder retrieved passages per question",
+    "passages": [
+     {
+      "label": "S1",
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "where": "pp.3-4, 4 Experiments",
+      "score": 5.647,
+      "chars": 620
+     },
+     {
+      "label": "S2",
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "where": "p.4, 66 TriviaQA",
+      "score": 5.57,
+      "chars": 1220
+     },
+     {
+      "label": "S3",
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "where": "pp.4-5, 66 TriviaQA",
+      "score": 5.556,
+      "chars": 1502
+     },
+     {
+      "label": "S4",
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "where": "pp.2-3, 3 Method",
+      "score": 4.65,
+      "chars": 906
+     },
+     {
+      "label": "S5",
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "where": "p.3, 3 Method",
+      "score": 4.349,
+      "chars": 1502
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 5,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 21932.5,
+   "input": {
+    "messages": 6,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2208.03299"
+       ],
+       "k": 5,
+       "query": "Atlas retrieved passages per question"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 3113,
+    "output_tokens": 102,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 6,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 2510.7,
+   "input": {
+    "arxiv_ids": [
+     "2208.03299"
+    ],
+    "k": 5,
+    "query": "Atlas retrieved passages per question"
+   },
+   "output": {
+    "query": "Atlas retrieved passages per question",
+    "passages": [
+     {
+      "label": "S6",
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "where": "p.14, 4.5.2 Open-domain Question Answering Results",
+      "score": 7.123,
+      "chars": 826
+     },
+     {
+      "label": "S7",
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "where": "p.16, 5.1 Interpretability and Leakage",
+      "score": 5.444,
+      "chars": 1502
+     },
+     {
+      "label": "S8",
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "where": "p.16, 5.1 Interpretability and Leakage",
+      "score": 4.637,
+      "chars": 1496
+     },
+     {
+      "label": "S9",
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "where": "p.29, A.2.1 Training Details",
+      "score": 3.835,
+      "chars": 1295
+     },
+     {
+      "label": "S10",
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "where": "p.17, 5.1 Interpretability and Leakage",
+      "score": 3.55,
+      "chars": 1293
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 7,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 35390.7,
+   "input": {
+    "messages": 8,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "Fusion‑in‑Decoder retrieves a variable number of passages, and its performance is reported for several settings ranging from 5 to 100 passages per question (the largest setting evaluated uses 100 retrieved passages)【S3】.  \n\nAtlas retrieves a fixed set of 40 passages for each question during both training and testing【S9】.",
+    "tool_calls": [],
+    "stop_reason": "end"
+   },
+   "usage": {
+    "input_tokens": 5421,
+    "output_tokens": 207,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  }
+ ],
+ "status": "answered",
+ "answer": "Fusion‑in‑Decoder retrieves a variable number of passages, and its performance is reported for several settings ranging from 5 to 100 passages per question (the largest setting evaluated uses 100 retrieved passages)[S3].  \n\nAtlas retrieves a fixed set of 40 passages for each question during both training and testing[S9].",
+ "refusal_reason": null,
+ "citations": [
+  {
+   "label": "S3",
+   "chunk_id": "2007.01282#section-0012",
+   "arxiv_id": "2007.01282",
+   "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+   "page_start": 4,
+   "page_end": 5,
+   "section": "66 TriviaQA",
+   "char_start": 13517,
+   "char_end": 15029,
+   "text": "Comparison to state-of-the-art. In table 1, we compare the results obtained by Fusion-in-Decoder with existing approaches for open domain question answering. We observe that while conceptually simple, this method outperforms existing work on the NaturalQuestion and TriviaQA benchmarks. In particular, generative models seem to perform well when evidence from multiple passages need to be aggregated, compared to extractive approaches. Our method also performs better than other generative models, showing that scaling to large number of passages and processing them jointly leads to improvement in accuracy. Second, we observe that using additional knowledge in generative models by using retrieval lead to important performance gains. On NaturalQuestions, the closed book T5 model obtains 36.6% accuracy with 11B parameters, while our approach obtains 44.1% with 770M parameters plus Wikipedia with BM25 retrieval. Both methods use roughly the same amount of memory to store information, indicating that text based explicit memories are competitive for knowledge retrieval tasks.\n\nScaling with number of passages. In Figure 3, we report the performance with respect to the\n\nNaturalQuestions TriviaQA Training Passages w/o finetuning w/ finetuning w/o finetuning w/ finetuning\n\n5 37.8 45.0 58.1 64.2 10 42.3 45.3 61.1 63.6 25 45.3 46.0 63.2 64.2 50 45.7 46.0 64.2 64.3 100 46.5 - 64.7 -\n\nTable 2: Performance depending on the number of passages used during training. Exact Match scores are reported on dev sets.",
+   "score": 5.5558
+  },
+  {
+   "label": "S9",
+   "chunk_id": "2208.03299#section-0069",
+   "arxiv_id": "2208.03299",
+   "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+   "page_start": 29,
+   "page_end": 29,
+   "section": "A.2.1 Training Details",
+   "char_start": 105122,
+   "char_end": 106417,
+   "text": "A.2.1 Training Details\n\nFor question answering, similarly to the MMLU experiments, we format the input using the following template:\n\nquestion: {question text} answer: [MASK_0]\n\nand train the model to generate the mask token followed by the answer:\n\n[MASK_0] {answer}.\n\nWe generate answers using greedy decoding. For both training and testing, we retrieve 40 passages, and\n\ntruncate the result of the concatenation between the query and the passages to 384 tokens.\n\nFor few-shot fine-tuning we train Atlas for 30 steps using 64 random samples from the train sets. The retriever is trained using query-side fine-tuning. We select the model after 30 training steps. We use AdamW with a batch size of 32 and a learning rate of 4 × 10−5 with linear decay and 5 iterations of warmup for both the language model and the retriever.\n\nFor the fine-tuning on the full datasets, we train the model for 5k gradient steps and refresh the index every 500 steps for the first 1,000 training steps and every 2k training steps afterwards. We use AdamW with a batch size of 64 and a learning rate of 4 × 10−5 with linear decay and 5 iterations of warmup for both the language model and the retriever. We evaluate models every 500 steps and select the best one on the validation set based on the exact match score.",
+   "score": 3.8349
+  }
+ ],
+ "invalid_citations": [],
+ "budget_exhausted": false,
+ "latency_ms": 75927.1,
+ "error": null,
+ "totals": {
+  "llm_calls": 4,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "input_tokens": 9766,
+  "output_tokens": 406,
+  "cache_read_tokens": 1536,
+  "cost_usd": null,
+  "llm_ms": 71455.5,
+  "tool_ms": 4470.7
+ }
+}

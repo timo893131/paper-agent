@@ -1,0 +1,552 @@
+{
+ "run_id": "2cfdb6bf8de5",
+ "question": "How do RAG, REALM and GraphRAG differ in the size of the text chunks they index?",
+ "started_at": "2026-12-07T07:10:20+00:00",
+ "provider": "openai_compatible",
+ "model": "openai/gpt-oss-120b",
+ "config": {
+  "max_steps": 8,
+  "max_tool_calls": 16,
+  "max_total_tokens": 60000,
+  "max_tokens": null,
+  "allow_ingest": false,
+  "max_ingest": 3,
+  "search_k": 6,
+  "scope": null
+ },
+ "steps": [
+  {
+   "index": 1,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 329.8,
+   "input": {
+    "messages": 2,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "list_papers",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 613,
+    "output_tokens": 35,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 2,
+   "kind": "tool",
+   "name": "list_papers",
+   "latency_ms": 18.4,
+   "input": {},
+   "output": {
+    "papers": [
+     {
+      "arxiv_id": "1901.04085",
+      "title": "Passage Re-ranking with BERT",
+      "published": "2019-01-13"
+     },
+     {
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "published": "2019-08-27"
+     },
+     {
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "published": "2020-02-10"
+     },
+     {
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "published": "2020-04-10"
+     },
+     {
+      "arxiv_id": "2004.12832",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "published": "2020-04-27"
+     },
+     {
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "published": "2020-05-22"
+     },
+     {
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "published": "2020-07-02"
+     },
+     {
+      "arxiv_id": "2104.08663",
+      "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "published": "2021-04-17"
+     },
+     {
+      "arxiv_id": "2112.04426",
+      "title": "Improving language models by retrieving from trillions of tokens",
+      "published": "2021-12-08"
+     },
+     {
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "published": "2021-12-16"
+     },
+     {
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "published": "2022-08-05"
+     },
+     {
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "published": "2022-10-06"
+     },
+     {
+      "arxiv_id": "2210.07316",
+      "title": "MTEB: Massive Text Embedding Benchmark",
+      "published": "2022-10-13"
+     },
+     {
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "published": "2022-12-07"
+     },
+     {
+      "arxiv_id": "2212.10496",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "published": "2022-12-20"
+     },
+     {
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "published": "2023-02-09"
+     },
+     {
+      "arxiv_id": "2305.14251",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "published": "2023-05-23"
+     },
+     {
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "published": "2023-06-09"
+     },
+     {
+      "arxiv_id": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "published": "2023-07-06"
+     },
+     {
+      "arxiv_id": "2309.07597",
+      "title": "C-Pack: Packed Resources For General Chinese Embeddings",
+      "published": "2023-09-14"
+     },
+     {
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "published": "2023-09-26"
+     },
+     {
+      "arxiv_id": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "published": "2023-10-17"
+     },
+     {
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "published": "2023-11-16"
+     },
+     {
+      "arxiv_id": "2401.15884",
+      "title": "Corrective Retrieval Augmented Generation",
+      "published": "2024-01-29"
+     },
+     {
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "published": "2024-04-24"
+     }
+    ],
+    "count": 25
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 3,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 386.4,
+   "input": {
+    "messages": 4,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2005.11401"
+       ],
+       "k": 5,
+       "query": "chunk size text chunk indexed"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 1657,
+    "output_tokens": 71,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 4,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 1976.1,
+   "input": {
+    "arxiv_ids": [
+     "2005.11401"
+    ],
+    "k": 5,
+    "query": "chunk size text chunk indexed"
+   },
+   "output": {
+    "query": "chunk size text chunk indexed",
+    "passages": [
+     {
+      "label": "S1",
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "where": "p.4, 3 Experiments",
+      "score": -8.414,
+      "chars": 748
+     },
+     {
+      "label": "S2",
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "where": "pp.18-19, G Parameters",
+      "score": -10.236,
+      "chars": 1412
+     },
+     {
+      "label": "S3",
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "where": "p.9, 5 Related Work",
+      "score": -10.91,
+      "chars": 1502
+     },
+     {
+      "label": "S4",
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "where": "pp.7-8, 4.5 Additional Results",
+      "score": -11.061,
+      "chars": 1502
+     },
+     {
+      "label": "S5",
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "where": "pp.2-3, 2 Methods",
+      "score": -11.075,
+      "chars": 1386
+     }
+    ],
+    "weak_evidence": true
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 5,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 1001.0,
+   "input": {
+    "messages": 6,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2002.08909"
+       ],
+       "k": 5,
+       "query": "chunk 100-word"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 3521,
+    "output_tokens": 77,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 6,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 1939.4,
+   "input": {
+    "arxiv_ids": [
+     "2002.08909"
+    ],
+    "k": 5,
+    "query": "chunk 100-word"
+   },
+   "output": {
+    "query": "chunk 100-word",
+    "passages": [
+     {
+      "label": "S6",
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "where": "pp.6-7, 4.3. Implementation Details",
+      "score": -9.217,
+      "chars": 1209
+     },
+     {
+      "label": "S7",
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "where": "p.3, 3.2. Model architecture",
+      "score": -10.553,
+      "chars": 1408
+     },
+     {
+      "label": "S8",
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "where": "p.7, 4.4. Main results",
+      "score": -11.087,
+      "chars": 1502
+     },
+     {
+      "label": "S9",
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "where": "p.7, 4.3. Implementation Details",
+      "score": -11.164,
+      "chars": 1045
+     },
+     {
+      "label": "S10",
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "where": "p.1, 1. Introduction",
+      "score": -11.201,
+      "chars": 1470
+     }
+    ],
+    "weak_evidence": true
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 7,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 26908.6,
+   "input": {
+    "messages": 8,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2404.16130"
+       ],
+       "k": 5,
+       "query": "chunk"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 5748,
+    "output_tokens": 72,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 8,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 2352.2,
+   "input": {
+    "arxiv_ids": [
+     "2404.16130"
+    ],
+    "k": 5,
+    "query": "chunk"
+   },
+   "output": {
+    "query": "chunk",
+    "passages": [
+     {
+      "label": "S11",
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "where": "p.18, A.2 Self-Reflection",
+      "score": 1.217,
+      "chars": 358
+     },
+     {
+      "label": "S12",
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "where": "pp.4-5, 3.1 GraphRAG Workflow",
+      "score": -0.178,
+      "chars": 1502
+     },
+     {
+      "label": "S13",
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "where": "p.8, 4.1.1 Datasets",
+      "score": -2.45,
+      "chars": 847
+     },
+     {
+      "label": "S14",
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "where": "p.18, A.2 Self-Reflection",
+      "score": -2.569,
+      "chars": 1502
+     },
+     {
+      "label": "S15",
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "where": "pp.3-4, 2.4 RAG evaluation criteria",
+      "score": -3.516,
+      "chars": 1479
+     }
+    ],
+    "weak_evidence": true
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 9,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 54440.3,
+   "input": {
+    "messages": 10,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "- **RAG** splits the Wikipedia dump into *disjoint 100‑word chunks* (≈ 100 words per passage) [S1].  \n- **REALM** greedily splits Wikipedia into chunks of up to *288 BERT wordpieces* (≈ 200 tokens) [S6].  \n- **GraphRAG** first tokenizes source documents and then divides them into *text chunks of 600 tokens* (with optional 100‑token overlap) [S13].  \n\nThus, the indexed chunk sizes increase from RAG (≈ 100 words) → REALM (≈ 288 wordpieces) → GraphRAG (600 tokens).",
+    "tool_calls": [],
+    "stop_reason": "end"
+   },
+   "usage": {
+    "input_tokens": 7448,
+    "output_tokens": 185,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  }
+ ],
+ "status": "answered",
+ "answer": "- **RAG** splits the Wikipedia dump into *disjoint 100‑word chunks* (≈ 100 words per passage) [S1].  \n- **REALM** greedily splits Wikipedia into chunks of up to *288 BERT wordpieces* (≈ 200 tokens) [S6].  \n- **GraphRAG** first tokenizes source documents and then divides them into *text chunks of 600 tokens* (with optional 100‑token overlap) [S13].  \n\nThus, the indexed chunk sizes increase from RAG (≈ 100 words) → REALM (≈ 288 wordpieces) → GraphRAG (600 tokens).",
+ "refusal_reason": null,
+ "citations": [
+  {
+   "label": "S1",
+   "chunk_id": "2005.11401#section-0011",
+   "arxiv_id": "2005.11401",
+   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "page_start": 4,
+   "page_end": 4,
+   "section": "3 Experiments",
+   "char_start": 12323,
+   "char_end": 13071,
+   "text": "3 Experiments\n\nWe experiment with RAG in a wide range of knowledge-intensive tasks. For all experiments, we use a single Wikipedia dump for our non-parametric knowledge source. Following Lee et al. [31] and Karpukhin et al. [26], we use the December 2018 dump. Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents. We use the document encoder to compute an embedding for each document, and build a single MIPS index using FAISS [23] with a Hierarchical Navigable Small World approximation for fast retrieval [37]. During training, we retrieve the top k documents for each query. We consider k ∈{5, 10} for training and set k for test time using dev data. We now discuss experimental details for each task.",
+   "score": -8.4142
+  },
+  {
+   "label": "S6",
+   "chunk_id": "2002.08909#section-0021",
+   "arxiv_id": "2002.08909",
+   "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+   "page_start": 6,
+   "page_end": 7,
+   "section": "4.3. Implementation Details",
+   "char_start": 26469,
+   "char_end": 27678,
+   "text": "4.3. Implementation Details\n\nFine-tuning We reuse all hyperparameters from Lee et al. (2019), to enable direct comparison. Our knowledge corpus is derived from the December 20, 2018 snapshot of English Wikipedia. Documents are greedily split into chunks of up to 288 BERT wordpieces, resulting in just over 13 million retrieval candidates. During finetuning inference, we consider the top-5 candidates, and the\n\n4We initially conducted our own T5 experiments using the code from https://tinyurl.com/t5-openqa-colab (Raffel et al., 2019). We now report results from the concurrent work of Roberts et al. (2020), which has an improved fine-tuning procedure.\n\nREALM: Retrieval-Augmented Language Model Pre-Training\n\nTable 1. Test results on Open-QA benchmarks. The number of train/test examples are shown in paretheses below each benchmark.\n\nPredictions are evaluated with exact match against any reference answer. Sparse retrieval denotes methods that use sparse features such as TF-IDF and BM25. Our model, REALM, outperforms all existing systems.\n\nName Architectures Pre-training NQ (79k/4k)\n\nWQ (3k/2k)\n\nCT (1k /1k) # params\n\nBERT-Baseline (Lee et al., 2019) Sparse Retr.+Transformer BERT 26.5 17.7 21.3 110m",
+   "score": -9.2165
+  },
+  {
+   "label": "S13",
+   "chunk_id": "2404.16130#section-0024",
+   "arxiv_id": "2404.16130",
+   "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+   "page_start": 8,
+   "page_end": 8,
+   "section": "4.1.1 Datasets",
+   "char_start": 27564,
+   "char_end": 28411,
+   "text": "4.1.1 Datasets\n\nWe selected two datasets in the one million token range, each representative of corpora that users may encounter in their real-world activities:\n\nPodcast transcripts. Public transcripts of Behind the Tech with Kevin Scott, a podcast featuring conversations between Microsoft CTO Kevin Scott and various thought leaders in science and technology (Scott, 2024). This corpus was divided into 1669 × 600-token text chunks, with 100-token overlaps between chunks (∼1 million tokens).\n\nNews articles. A benchmark dataset comprised of news articles published from September 2013 to December 2023 in a range of categories, including entertainment, business, sports, technology, health, and science (Tang and Yang, 2024). The corpus is divided into 3197 × 600-token text chunks, with 100-token overlaps between chunks (∼1.7 million tokens).",
+   "score": -2.4498
+  }
+ ],
+ "invalid_citations": [],
+ "budget_exhausted": false,
+ "latency_ms": 89356.8,
+ "error": null,
+ "totals": {
+  "llm_calls": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "input_tokens": 18987,
+  "output_tokens": 440,
+  "cache_read_tokens": 0,
+  "cost_usd": null,
+  "llm_ms": 83066.1,
+  "tool_ms": 6286.1
+ }
+}

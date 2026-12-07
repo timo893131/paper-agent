@@ -1,0 +1,484 @@
+{
+ "run_id": "1ee8b2147926",
+ "question": "How do DPR and unsupervised Contriever compare with BM25?",
+ "started_at": "2026-12-07T11:25:56+00:00",
+ "provider": "openai_compatible",
+ "model": "openai/gpt-oss-120b",
+ "config": {
+  "max_steps": 8,
+  "max_tool_calls": 16,
+  "max_total_tokens": 60000,
+  "max_tokens": null,
+  "allow_ingest": false,
+  "max_ingest": 3,
+  "search_k": 6,
+  "llm_retries": 1,
+  "scope": null
+ },
+ "steps": [
+  {
+   "index": 1,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 545.1,
+   "input": {
+    "messages": 2,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "list_papers",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 605,
+    "output_tokens": 45,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 2,
+   "kind": "tool",
+   "name": "list_papers",
+   "latency_ms": 16.8,
+   "input": {},
+   "output": {
+    "papers": [
+     {
+      "arxiv_id": "1901.04085",
+      "title": "Passage Re-ranking with BERT",
+      "published": "2019-01-13"
+     },
+     {
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "published": "2019-08-27"
+     },
+     {
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "published": "2020-02-10"
+     },
+     {
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "published": "2020-04-10"
+     },
+     {
+      "arxiv_id": "2004.12832",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "published": "2020-04-27"
+     },
+     {
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "published": "2020-05-22"
+     },
+     {
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "published": "2020-07-02"
+     },
+     {
+      "arxiv_id": "2104.08663",
+      "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "published": "2021-04-17"
+     },
+     {
+      "arxiv_id": "2112.04426",
+      "title": "Improving language models by retrieving from trillions of tokens",
+      "published": "2021-12-08"
+     },
+     {
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "published": "2021-12-16"
+     },
+     {
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "published": "2022-08-05"
+     },
+     {
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "published": "2022-10-06"
+     },
+     {
+      "arxiv_id": "2210.07316",
+      "title": "MTEB: Massive Text Embedding Benchmark",
+      "published": "2022-10-13"
+     },
+     {
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "published": "2022-12-07"
+     },
+     {
+      "arxiv_id": "2212.10496",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "published": "2022-12-20"
+     },
+     {
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "published": "2023-02-09"
+     },
+     {
+      "arxiv_id": "2305.14251",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "published": "2023-05-23"
+     },
+     {
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "published": "2023-06-09"
+     },
+     {
+      "arxiv_id": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "published": "2023-07-06"
+     },
+     {
+      "arxiv_id": "2309.07597",
+      "title": "C-Pack: Packed Resources For General Chinese Embeddings",
+      "published": "2023-09-14"
+     },
+     {
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "published": "2023-09-26"
+     },
+     {
+      "arxiv_id": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "published": "2023-10-17"
+     },
+     {
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "published": "2023-11-16"
+     },
+     {
+      "arxiv_id": "2401.15884",
+      "title": "Corrective Retrieval Augmented Generation",
+      "published": "2024-01-29"
+     },
+     {
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "published": "2024-04-24"
+     }
+    ],
+    "count": 25
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 3,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 504.8,
+   "input": {
+    "messages": 4,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2004.04906"
+       ],
+       "k": 5,
+       "query": "compare DPR with BM25"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 1649,
+    "output_tokens": 71,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 4,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 6483.9,
+   "input": {
+    "arxiv_ids": [
+     "2004.04906"
+    ],
+    "k": 5,
+    "query": "compare DPR with BM25"
+   },
+   "output": {
+    "query": "compare DPR with BM25",
+    "passages": [
+     {
+      "label": "S1",
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "where": "p.7, 5.3 Qualitative Analysis",
+      "score": 7.506,
+      "chars": 347
+     },
+     {
+      "label": "S2",
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "where": "p.12, C Qualitative Analysis",
+      "score": 7.344,
+      "chars": 1502
+     },
+     {
+      "label": "S3",
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "where": "p.5, 5.1 Main Results",
+      "score": 6.661,
+      "chars": 1502
+     },
+     {
+      "label": "S4",
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "where": "p.8, 6.2 Results",
+      "score": 6.524,
+      "chars": 1502
+     },
+     {
+      "label": "S5",
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "where": "p.5, 5 Experiments: Passage Retrieval",
+      "score": 3.877,
+      "chars": 1144
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 5,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 679.6,
+   "input": {
+    "messages": 6,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2112.09118"
+       ],
+       "k": 5,
+       "query": "Contriever compared with BM25"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 3421,
+    "output_tokens": 73,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 6,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 2524.2,
+   "input": {
+    "arxiv_ids": [
+     "2112.09118"
+    ],
+    "k": 5,
+    "query": "Contriever compared with BM25"
+   },
+   "output": {
+    "query": "Contriever compared with BM25",
+    "passages": [
+     {
+      "label": "S6",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "p.7, 4.2 Baselines",
+      "score": 6.43,
+      "chars": 1248
+     },
+     {
+      "label": "S7",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "p.7, 4.3 Results",
+      "score": 6.067,
+      "chars": 1502
+     },
+     {
+      "label": "S8",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "p.8, 4.3 Results",
+      "score": 4.161,
+      "chars": 1502
+     },
+     {
+      "label": "S9",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "pp.4-5, 3.1.2 Building positive pairs from a single document",
+      "score": 2.133,
+      "chars": 1502
+     },
+     {
+      "label": "S10",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "p.19, B.2 Hyperparameters for multilingual fine-tuning",
+      "score": 0.804,
+      "chars": 956
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 7,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 19365.1,
+   "input": {
+    "messages": 8,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "DPR (Dense Passage Retrieval) consistently outperforms BM25 on standard open‑domain QA benchmarks.  In the authors’ experiments DPR yields higher top‑k accuracy than BM25 on all datasets except SQuAD, with especially large gaps for small k (e.g., 78.4 % vs 59.1 % top‑20 on Natural Questions) and overall better QA results when the retrieved passages are used for answer extraction【S3】.  Qualitatively, BM25 relies on exact keyword matches while DPR captures lexical variations and semantic relations, leading to different but generally more relevant passages【S1】【S2】.  \n\nContriever (an unsupervised dense retriever) is also competitive with BM25.  On the BEIR benchmark it matches or exceeds BM25 on recall@100 for most datasets (better on 11 of 15), although BM25 still leads on nDCG@10 for a few specialized collections such as TREC‑COVID and Tóuche‑2020【S7】.  The authors note that Contriever closes the performance gap to BM25 across many tasks and outperforms other unsupervised dense models, but BM25 remains stronger on datasets where exact term matching is crucial【S8】.",
+    "tool_calls": [],
+    "stop_reason": "end"
+   },
+   "usage": {
+    "input_tokens": 5701,
+    "output_tokens": 290,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  }
+ ],
+ "status": "answered",
+ "answer": "DPR (Dense Passage Retrieval) consistently outperforms BM25 on standard open‑domain QA benchmarks.  In the authors’ experiments DPR yields higher top‑k accuracy than BM25 on all datasets except SQuAD, with especially large gaps for small k (e.g., 78.4 % vs 59.1 % top‑20 on Natural Questions) and overall better QA results when the retrieved passages are used for answer extraction[S3].  Qualitatively, BM25 relies on exact keyword matches while DPR captures lexical variations and semantic relations, leading to different but generally more relevant passages[S1][S2].  \n\nContriever (an unsupervised dense retriever) is also competitive with BM25.  On the BEIR benchmark it matches or exceeds BM25 on recall@100 for most datasets (better on 11 of 15), although BM25 still leads on nDCG@10 for a few specialized collections such as TREC‑COVID and Tóuche‑2020[S7].  The authors note that Contriever closes the performance gap to BM25 across many tasks and outperforms other unsupervised dense models, but BM25 remains stronger on datasets where exact term matching is crucial[S8].",
+ "refusal_reason": null,
+ "citations": [
+  {
+   "label": "S3",
+   "chunk_id": "2004.04906#section-0019",
+   "arxiv_id": "2004.04906",
+   "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+   "page_start": 5,
+   "page_end": 5,
+   "section": "5.1 Main Results",
+   "char_start": 19932,
+   "char_end": 21602,
+   "text": "5.1 Main Results\n\nTable 2 compares different passage retrieval systems on five QA datasets, using the top-k accuracy (k ∈{20, 100}). With the exception of SQuAD, DPR performs consistently better than BM25 on all datasets. The gap is especially large when k is small (e.g., 78.4% vs. 59.1% for top-20 accuracy on Natural Questions). When training with mul-\n\n8SQuAD is limited to a small set of Wikipedia documents and thus introduces unwanted bias. We will discuss this issue more in Section 5.1.\n\n9Lucene implementation. BM25 parameters b = 0.4 (document length normalization) and k1 = 0.9 (term frequency scaling) are tuned using development sets.\n\nTop-k accuracy (%)\n\nFigure 1: Retriever top-k accuracy with different numbers of training examples used in our dense passage retriever vs BM25. The results are measured on the development set of Natural Questions. Our DPR trained using 1,000 examples already outperforms BM25.\n\ntiple datasets, TREC, the smallest dataset of the five, benefits greatly from more training examples. In contrast, Natural Questions and WebQuestions improve modestly and TriviaQA degrades slightly. Results can be improved further in some cases by combining DPR with BM25 in both single- and multi-dataset settings.\n\nWe conjecture that the lower performance on SQuAD is due to two reasons. First, the annotators wrote questions after seeing the passage. As a result, there is a high lexical overlap between passages and questions, which gives BM25 a clear advantage. Second, the data was collected from only 500+ Wikipedia articles and thus the distribution of training examples is extremely biased, as argued previously by Lee et al. (2019).",
+   "score": 6.661
+  },
+  {
+   "label": "S1",
+   "chunk_id": "2004.04906#section-0023",
+   "arxiv_id": "2004.04906",
+   "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+   "page_start": 7,
+   "page_end": 7,
+   "section": "5.3 Qualitative Analysis",
+   "char_start": 26365,
+   "char_end": 26712,
+   "text": "5.3 Qualitative Analysis\n\nAlthough DPR performs better than BM25 in general, passages retrieved by these two methods differ qualitatively. Term-matching methods like BM25 are sensitive to highly selective keywords and phrases, while DPR captures lexical variations or semantic relationships better. See Appendix C for examples and more discussion.",
+   "score": 7.5063
+  },
+  {
+   "label": "S2",
+   "chunk_id": "2004.04906#section-0039",
+   "arxiv_id": "2004.04906",
+   "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+   "page_start": 12,
+   "page_end": 12,
+   "section": "C Qualitative Analysis",
+   "char_start": 50489,
+   "char_end": 52007,
+   "text": "C Qualitative Analysis\n\nAlthough DPR performs better than BM25 in general, the retrieved passages of these two retrievers actually differ qualitatively. Methods like BM25 are sensitive to highly selective keywords and phrases, but cannot capture lexical variations or semantic relationships well. In contrast, DPR excels at semantic representation, but might lack sufficient capacity to represent salient phrases which appear rarely. Table 7 illustrates this phenomenon with two examples. In the first example, the top scoring passage from BM25 is irrelevant, even though keywords such as England and Ireland appear multiple times. In comparison, DPR is able to return\n\nTop-1 Top-5 Top-20 Top-100\n\nGold 44.9 66.8 78.1 85.0 Dist. Sup. 43.9 65.3 77.1 84.4\n\nTable 5: Retrieval accuracy on the development set of Natural Questions, trained on passages that match the gold context (Gold) or the top BM25 passage that contains the answer (Dist. Sup.).\n\nSim Loss Retrieval Accuracy Top-1 Top-5 Top-20 Top-100\n\nDP NLL 44.9 66.8 78.1 85.0 Triplet 41.6 65.0 77.2 84.5\n\nL2 NLL 43.5 64.7 76.1 83.1 Triplet 42.2 66.0 78.1 84.9\n\nTable 6: Retrieval Top-k accuracy on the development set of Natural Questions using different similarity and loss functions.\n\nthe correct answer, presumably by matching “body of water” with semantic neighbors such as sea and channel, even though no lexical overlap exists. The second example is one where BM25 does better. The salient phrase “Thoros of Myr” is critical, and DPR is unable to capture it.",
+   "score": 7.3442
+  },
+  {
+   "label": "S7",
+   "chunk_id": "2112.09118#section-0024",
+   "arxiv_id": "2112.09118",
+   "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+   "page_start": 7,
+   "page_end": 7,
+   "section": "4.3 Results",
+   "char_start": 27451,
+   "char_end": 29410,
+   "text": "4.3 Results\n\nFirst, we compare the performance of fully unsupervised models, i.e., without fine-tuning on MS MARCO or other annotated data. In Table 1, we report the retrieval performance on two question answering datasets: NaturalQuestions (Kwiatkowski et al., 2019) and TriviaQA (Joshi et al., 2017). Here, our model is competitive with a strong BM25 baseline (Ma et al., 2021), for example leading to 3 points improvement for the recall@100 on NaturalQuestions. It also outperforms previously proposed dense retrievers which were trained with ICT or salient span masking. In Figure 1 we report the recall@100 performance of unsupervised models on the BEIR benchmark. Interestingly, we observe that in this setting, Contriever is competitive compared to BM25 on all datasets, but TREC-COVID and Tóuche-2020. In particular, it obtains better performance than BM25 on 11 out of 15 datasets from the benchmark for the recall@100. Contriever also outperforms previously proposed unsupervised dense retrievers, which obtains lower performance than BM25 in general. For the nDCG@10, which puts more emphasis on the very first retrieved documents, while Contriever largely closes the gap between unsupervised retrievers and BM25, it is still outperformed by BM25 as reported in Table 11. The difference is mainly due to the fact that BM25 largely outperforms Contriever on two datasets with specific features: Trec-COVID and Tóuche-2020. Trec-COVID is an information retrieval dataset related to COVID. However data used to train Contriever were collected before the COVID outbreak, thus they may not be adapted. Tóuche-2020 contains long documents, which does not seem to be very well supported by dense neural retrievers: even after supervised training, models are still lagging behind BM25. Overall, these results show the potential of contrastive learning to train fully unsupervised dense retrievers.\n\n1GenQ thus leads to one different model for each dataset.",
+   "score": 6.0674
+  },
+  {
+   "label": "S8",
+   "chunk_id": "2112.09118#section-0026",
+   "arxiv_id": "2112.09118",
+   "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+   "page_start": 8,
+   "page_end": 8,
+   "section": "4.3 Results",
+   "char_start": 31454,
+   "char_end": 33081,
+   "text": "Next, we report nDCG@10 on the BEIR benchmark for different retrievers trained on MS MARCO in Table 2 (recall@100 can be found in Table 10 of appendix). We individually report results on each dataset as well as\n\nthe average over 14 datasets of the BEIR Benchmark (excluding 3 for license reasons). We observe that when used as pre-training, contrastive learning leads to strong performance: contriever obtains the best results among dense bi-encoder methods for the nDCG@10, and is state-of-the-art for the recall@100 (improving the average recall@100 from 65.0 to 67.1). This strong recall@100 performance can be further exploited by using a cross-encoder2 to re-rank the retrieved documents: this leads to the state-of-the-art on 8 datasets of the BEIR benchmark for the nDCG@10, as well as on average. It should be noted that our fine-tuning procedure on MS MARCO is simpler than for other retrievers, as we use a simple strategy for negative mining and do not use distillation. Our model would probably also benefits from improvements proposed by these retrievers, but this is beyond the scope of this paper.\n\nFinally, we illustrate the benefit of our retriever compared to BM25 in a few-shot setting, where we have access to a small number of in-domain retrieval examples. This setting is common in practice, and lexical based methods, like BM25, cannot leverage the small training sets to adapt its weights. In Table 3, we report nDCG@10 on three datasets from BEIR associated with the smallest training sets, ranging from 729 to\n\n2We use the existing ms-marco-MiniLM-L-6-v2 cross-encoder model to perform the re-ranking.",
+   "score": 4.1612
+  }
+ ],
+ "invalid_citations": [],
+ "budget_exhausted": false,
+ "latency_ms": 30371.6,
+ "error": null,
+ "totals": {
+  "llm_calls": 4,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "input_tokens": 11376,
+  "output_tokens": 479,
+  "cache_read_tokens": 0,
+  "cost_usd": null,
+  "llm_ms": 21094.6,
+  "tool_ms": 9024.9
+ }
+}

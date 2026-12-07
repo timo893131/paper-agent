@@ -1,0 +1,458 @@
+{
+ "run_id": "dcc31067155e",
+ "question": "How do MT-Bench and Ragas evaluate generated answers without full human labeling?",
+ "started_at": "2026-12-07T11:26:26+00:00",
+ "provider": "openai_compatible",
+ "model": "openai/gpt-oss-120b",
+ "config": {
+  "max_steps": 8,
+  "max_tool_calls": 16,
+  "max_total_tokens": 60000,
+  "max_tokens": null,
+  "allow_ingest": false,
+  "max_ingest": 3,
+  "search_k": 6,
+  "llm_retries": 1,
+  "scope": null
+ },
+ "steps": [
+  {
+   "index": 1,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 5667.9,
+   "input": {
+    "messages": 2,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "list_papers",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 607,
+    "output_tokens": 39,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 2,
+   "kind": "tool",
+   "name": "list_papers",
+   "latency_ms": 8.8,
+   "input": {},
+   "output": {
+    "papers": [
+     {
+      "arxiv_id": "1901.04085",
+      "title": "Passage Re-ranking with BERT",
+      "published": "2019-01-13"
+     },
+     {
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "published": "2019-08-27"
+     },
+     {
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "published": "2020-02-10"
+     },
+     {
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "published": "2020-04-10"
+     },
+     {
+      "arxiv_id": "2004.12832",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "published": "2020-04-27"
+     },
+     {
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "published": "2020-05-22"
+     },
+     {
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "published": "2020-07-02"
+     },
+     {
+      "arxiv_id": "2104.08663",
+      "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "published": "2021-04-17"
+     },
+     {
+      "arxiv_id": "2112.04426",
+      "title": "Improving language models by retrieving from trillions of tokens",
+      "published": "2021-12-08"
+     },
+     {
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "published": "2021-12-16"
+     },
+     {
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "published": "2022-08-05"
+     },
+     {
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "published": "2022-10-06"
+     },
+     {
+      "arxiv_id": "2210.07316",
+      "title": "MTEB: Massive Text Embedding Benchmark",
+      "published": "2022-10-13"
+     },
+     {
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "published": "2022-12-07"
+     },
+     {
+      "arxiv_id": "2212.10496",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "published": "2022-12-20"
+     },
+     {
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "published": "2023-02-09"
+     },
+     {
+      "arxiv_id": "2305.14251",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "published": "2023-05-23"
+     },
+     {
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "published": "2023-06-09"
+     },
+     {
+      "arxiv_id": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "published": "2023-07-06"
+     },
+     {
+      "arxiv_id": "2309.07597",
+      "title": "C-Pack: Packed Resources For General Chinese Embeddings",
+      "published": "2023-09-14"
+     },
+     {
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "published": "2023-09-26"
+     },
+     {
+      "arxiv_id": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "published": "2023-10-17"
+     },
+     {
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "published": "2023-11-16"
+     },
+     {
+      "arxiv_id": "2401.15884",
+      "title": "Corrective Retrieval Augmented Generation",
+      "published": "2024-01-29"
+     },
+     {
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "published": "2024-04-24"
+     }
+    ],
+    "count": 25
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 3,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 11604.9,
+   "input": {
+    "messages": 4,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2306.05685"
+       ],
+       "k": 5,
+       "query": "MT-Bench evaluate generated answers without human labeling"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 1651,
+    "output_tokens": 75,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 4,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 2089.7,
+   "input": {
+    "arxiv_ids": [
+     "2306.05685"
+    ],
+    "k": 5,
+    "query": "MT-Bench evaluate generated answers without human labeling"
+   },
+   "output": {
+    "query": "MT-Bench evaluate generated answers without human labeling",
+    "passages": [
+     {
+      "label": "S1",
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "where": "p.4, 3 LLM as a Judge",
+      "score": 4.332,
+      "chars": 897
+     },
+     {
+      "label": "S2",
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "where": "p.7, 4.1 Setup",
+      "score": 4.228,
+      "chars": 1211
+     },
+     {
+      "label": "S3",
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "where": "pp.26-27, D.4 Category-wise scores with single-answer grading",
+      "score": 3.21,
+      "chars": 1312
+     },
+     {
+      "label": "S4",
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "where": "pp.23-24, C.1 MT-bench human evaluation",
+      "score": 2.489,
+      "chars": 1225
+     },
+     {
+      "label": "S5",
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "where": "p.2, 1 Introduction",
+      "score": 1.856,
+      "chars": 1502
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 5,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 27947.4,
+   "input": {
+    "messages": 6,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2309.15217"
+       ],
+       "k": 5,
+       "query": "Ragas evaluate generated answers without human labeling"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 3637,
+    "output_tokens": 52,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 6,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 732.3,
+   "input": {
+    "arxiv_ids": [
+     "2309.15217"
+    ],
+    "k": 5,
+    "query": "Ragas evaluate generated answers without human labeling"
+   },
+   "output": {
+    "query": "Ragas evaluate generated answers without human labeling",
+    "passages": [
+     {
+      "label": "S6",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "pp.2-3, 3 Evaluation Strategies",
+      "score": 4.521,
+      "chars": 1502
+     },
+     {
+      "label": "S7",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "pp.4-5, 4 The WikiEval Dataset",
+      "score": 4.079,
+      "chars": 1502
+     },
+     {
+      "label": "S8",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "p.4, 4 The WikiEval Dataset",
+      "score": 3.448,
+      "chars": 1502
+     },
+     {
+      "label": "S9",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "p.5, 6 Conclusions",
+      "score": 3.404,
+      "chars": 934
+     },
+     {
+      "label": "S10",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "p.1, 1 Introduction",
+      "score": 3.207,
+      "chars": 1502
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 7,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 41413.3,
+   "input": {
+    "messages": 8,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "MT‑Bench replaces most human judgments with “LLM‑as‑a‑judge” evaluations: after generating answers for each benchmark question, the authors let a strong language model (e.g., GPT‑4) automatically compare answer pairs and produce win‑rate scores, measuring agreement with a smaller set of expert human votes to validate the approach【S1】. This lets the benchmark be scored at scale without requiring a full set of human preferences【S2】.  \n\nRagas likewise avoids any reference answers by using fully self‑contained, reference‑free metrics. It computes three automatic quality dimensions—faithfulness (whether the answer is grounded in the retrieved context), answer relevance (whether the answer addresses the question), and context relevance (whether the retrieved passages are focused)—through prompts to a language model that assess each aspect without human annotations【S6】.",
+    "tool_calls": [],
+    "stop_reason": "end"
+   },
+   "usage": {
+    "input_tokens": 5503,
+    "output_tokens": 247,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  }
+ ],
+ "status": "answered",
+ "answer": "MT‑Bench replaces most human judgments with “LLM‑as‑a‑judge” evaluations: after generating answers for each benchmark question, the authors let a strong language model (e.g., GPT‑4) automatically compare answer pairs and produce win‑rate scores, measuring agreement with a smaller set of expert human votes to validate the approach[S1]. This lets the benchmark be scored at scale without requiring a full set of human preferences[S2].  \n\nRagas likewise avoids any reference answers by using fully self‑contained, reference‑free metrics. It computes three automatic quality dimensions—faithfulness (whether the answer is grounded in the retrieved context), answer relevance (whether the answer addresses the question), and context relevance (whether the retrieved passages are focused)—through prompts to a language model that assess each aspect without human annotations[S6].",
+ "refusal_reason": null,
+ "citations": [
+  {
+   "label": "S1",
+   "chunk_id": "2306.05685#section-0011",
+   "arxiv_id": "2306.05685",
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "page_start": 4,
+   "page_end": 4,
+   "section": "3 LLM as a Judge",
+   "char_start": 10893,
+   "char_end": 11790,
+   "text": "3 LLM as a Judge\n\nWhile our initial evaluations using MT-bench and Chatbot Arena rely on human ratings, collecting human preferences can be costly and laborious [44, 38, 31, 2, 13]. To overcome this, we aim to develop a more scalable and automated approach. Given that most questions in MT-bench and Chatbot Arena are open-ended without reference answers, devising a rule-based program to assess the outputs is extremely challenging. Traditional evaluation metrics based on the similarity between outputs and reference answers (e.g., ROUGE [25], BLEU [32]) are also ineffective for these questions.\n\nAs LLMs continue to improve, they show potential in replacing human annotators in many tasks [17, 20]. Specifically, we are interested in whether LLMs can effectively evaluate the responses of chat assistants and match human preferences. Next, we discuss the use and limitations of LLM-as-a-judge.",
+   "score": 4.3319
+  },
+  {
+   "label": "S2",
+   "chunk_id": "2306.05685#section-0022",
+   "arxiv_id": "2306.05685",
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "page_start": 7,
+   "page_end": 7,
+   "section": "4.1 Setup",
+   "char_start": 23070,
+   "char_end": 24281,
+   "text": "4.1 Setup\n\nMT-bench. We generate answers for all 80 questions with 6 models: GPT-4, GPT-3.5, Claude-V1, Vicuna-13B, Alpaca-13B [38], and LLaMA-13B [39]. We then use 2 kinds of judges: LLM judges and 58 expert-level human labelers. The labelers are mostly graduate students so they are considered experts and more skilled than average crowd workers. We let LLM judges evaluate all pairs and let each human evaluate at least 20 random multi-turn questions. This resulted in around 3K votes for all questions. The detailed data collection process is in Appendix C.\n\nChatbot Arena. We randomly sample 3K single-turn votes from 30K arena data, which covers models including GPT-4, GPT-3.5, Claude, Vicuna-7B/13B, Koala-13B [16], Alpaca-13B, LLaMA13B, and Dolly-12B. We use two kinds of judges: LLM judges and collected crowd judges (2114 unique IPs).\n\nMetrics. We define the agreement between two types of judges as the probability of randomly selected individuals (but not identical) of each type agreeing on a randomly selected question. See more explanation in Appendix D.3. Average win rate is the average of win rates against all other players. These metrics can be computed with or without including tie votes.",
+   "score": 4.228
+  },
+  {
+   "label": "S6",
+   "chunk_id": "2309.15217#section-0007",
+   "arxiv_id": "2309.15217",
+   "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+   "page_start": 2,
+   "page_end": 3,
+   "section": "3 Evaluation Strategies",
+   "char_start": 8731,
+   "char_end": 10482,
+   "text": "3 Evaluation Strategies\n\nWe consider a standard RAG setting, where given a\n\nquestion q, the system first retrieves some context c(q) and then uses the retrieved context to generate an answer as(q). When building a RAG system,\n\nwe usually do not have access to human-annotated datasets or reference answers. We therefore focus on metrics that are fully self-contained and reference-free. We focus in particular three quality aspects, which we argue are of central importance. First, Faithfulness refers to the idea that the answer should be grounded in the given context. This is important to avoid hallucinations, and to ensure that the retrieved context can act as a justification for the generated answer. Indeed, RAG systems are often used in applications where the factual consistency of the generated text w.r.t. the grounded sources is highly important, e.g. in domains such as law, where information is constantly evolving. Second, Answer Relevance refers to the idea that the generated answer should address the actual question that was provided. Finally, Context Relevance refers to the idea that the retrieved context should be focused, containing as little irrelevant information as possible. This is important given the cost associated with feeding long context passages to LLMs. Moreover, when context passages are too long, LLMs are often less effective in exploiting that context, especially for information that is provided in the middle of the context passage (Liu et al., 2023).\n\nWe now explain how these three quality aspects can be measured in a fully automated way, by prompting an LLM. In our implementation and experiments, all prompts are evaluated using the gpt-3.5-turbo-16k model, which is available through the OpenAI API2.",
+   "score": 4.5213
+  }
+ ],
+ "invalid_citations": [],
+ "budget_exhausted": false,
+ "latency_ms": 89464.9,
+ "error": null,
+ "totals": {
+  "llm_calls": 4,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "input_tokens": 11398,
+  "output_tokens": 413,
+  "cache_read_tokens": 0,
+  "cost_usd": null,
+  "llm_ms": 86633.5,
+  "tool_ms": 2830.8
+ }
+}

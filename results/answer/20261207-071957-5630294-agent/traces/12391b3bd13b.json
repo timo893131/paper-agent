@@ -1,0 +1,547 @@
+{
+ "run_id": "12391b3bd13b",
+ "question": "Compare the training batch sizes used for E5 pre-training, Contriever fine-tuning on MS MARCO and SBERT on NLI.",
+ "started_at": "2026-12-07T07:19:57+00:00",
+ "provider": "openai_compatible",
+ "model": "openai/gpt-oss-120b",
+ "config": {
+  "max_steps": 8,
+  "max_tool_calls": 16,
+  "max_total_tokens": 60000,
+  "max_tokens": null,
+  "allow_ingest": false,
+  "max_ingest": 3,
+  "search_k": 6,
+  "llm_retries": 1,
+  "scope": null
+ },
+ "steps": [
+  {
+   "index": 1,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 343.3,
+   "input": {
+    "messages": 2,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "list_papers",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 619,
+    "output_tokens": 29,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 2,
+   "kind": "tool",
+   "name": "list_papers",
+   "latency_ms": 10.5,
+   "input": {},
+   "output": {
+    "papers": [
+     {
+      "arxiv_id": "1901.04085",
+      "title": "Passage Re-ranking with BERT",
+      "published": "2019-01-13"
+     },
+     {
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "published": "2019-08-27"
+     },
+     {
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "published": "2020-02-10"
+     },
+     {
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "published": "2020-04-10"
+     },
+     {
+      "arxiv_id": "2004.12832",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "published": "2020-04-27"
+     },
+     {
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "published": "2020-05-22"
+     },
+     {
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "published": "2020-07-02"
+     },
+     {
+      "arxiv_id": "2104.08663",
+      "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "published": "2021-04-17"
+     },
+     {
+      "arxiv_id": "2112.04426",
+      "title": "Improving language models by retrieving from trillions of tokens",
+      "published": "2021-12-08"
+     },
+     {
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "published": "2021-12-16"
+     },
+     {
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "published": "2022-08-05"
+     },
+     {
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "published": "2022-10-06"
+     },
+     {
+      "arxiv_id": "2210.07316",
+      "title": "MTEB: Massive Text Embedding Benchmark",
+      "published": "2022-10-13"
+     },
+     {
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "published": "2022-12-07"
+     },
+     {
+      "arxiv_id": "2212.10496",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "published": "2022-12-20"
+     },
+     {
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "published": "2023-02-09"
+     },
+     {
+      "arxiv_id": "2305.14251",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "published": "2023-05-23"
+     },
+     {
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "published": "2023-06-09"
+     },
+     {
+      "arxiv_id": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "published": "2023-07-06"
+     },
+     {
+      "arxiv_id": "2309.07597",
+      "title": "C-Pack: Packed Resources For General Chinese Embeddings",
+      "published": "2023-09-14"
+     },
+     {
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "published": "2023-09-26"
+     },
+     {
+      "arxiv_id": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "published": "2023-10-17"
+     },
+     {
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "published": "2023-11-16"
+     },
+     {
+      "arxiv_id": "2401.15884",
+      "title": "Corrective Retrieval Augmented Generation",
+      "published": "2024-01-29"
+     },
+     {
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "published": "2024-04-24"
+     }
+    ],
+    "count": 25
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 3,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 254.3,
+   "input": {
+    "messages": 4,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "k": 5,
+       "query": "E5 pre-training batch size"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 1151,
+    "output_tokens": 63,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 4,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 2153.7,
+   "input": {
+    "k": 5,
+    "query": "E5 pre-training batch size"
+   },
+   "output": {
+    "query": "E5 pre-training batch size",
+    "passages": [
+     {
+      "label": "S1",
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "where": "p.5, 5.1 Pre-training and Fine-tuning Configurations",
+      "score": 6.698,
+      "chars": 1349
+     },
+     {
+      "label": "S2",
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "where": "pp.15-16, B Implementation Details",
+      "score": 6.185,
+      "chars": 1006
+     },
+     {
+      "label": "S3",
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "where": "pp.8-9, 6 Conclusion",
+      "score": 5.504,
+      "chars": 934
+     },
+     {
+      "label": "S4",
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "where": "p.7, 5.4 Results on MTEB benchmark",
+      "score": 3.971,
+      "chars": 1502
+     },
+     {
+      "label": "S5",
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "where": "pp.7-8, 5.5 Analysis",
+      "score": 3.732,
+      "chars": 1169
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 5,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 753.6,
+   "input": {
+    "messages": 6,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2112.09118"
+       ],
+       "k": 5,
+       "query": "Contriever fine-tuning batch size MS MARCO"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 3251,
+    "output_tokens": 89,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 6,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 2197.7,
+   "input": {
+    "arxiv_ids": [
+     "2112.09118"
+    ],
+    "k": 5,
+    "query": "Contriever fine-tuning batch size MS MARCO"
+   },
+   "output": {
+    "query": "Contriever fine-tuning batch size MS MARCO",
+    "passages": [
+     {
+      "label": "S6",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "pp.18-19, B.2 Hyperparameters for multilingual fine-tuning",
+      "score": 5.99,
+      "chars": 1315
+     },
+     {
+      "label": "S7",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "p.17, A.2 Fine-tuning on MS MARCO",
+      "score": 5.492,
+      "chars": 722
+     },
+     {
+      "label": "S8",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "p.11, 6 Ablation studies",
+      "score": 5.145,
+      "chars": 1502
+     },
+     {
+      "label": "S9",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "p.17, A.1 Contrastive pre-training",
+      "score": 4.666,
+      "chars": 793
+     },
+     {
+      "label": "S10",
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "where": "p.13, 6 Ablation studies",
+      "score": 3.985,
+      "chars": 802
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 7,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 18937.3,
+   "input": {
+    "messages": 8,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "1908.10084"
+       ],
+       "k": 5,
+       "query": "batch size fine-tuning NLI"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 5191,
+    "output_tokens": 59,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 8,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 1128.5,
+   "input": {
+    "arxiv_ids": [
+     "1908.10084"
+    ],
+    "k": 5,
+    "query": "batch size fine-tuning NLI"
+   },
+   "output": {
+    "query": "batch size fine-tuning NLI",
+    "passages": [
+     {
+      "label": "S11",
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "where": "p.5, 4.2 Supervised STS",
+      "score": -0.822,
+      "chars": 924
+     },
+     {
+      "label": "S12",
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "where": "p.4, 3.1 Training Details",
+      "score": -1.748,
+      "chars": 504
+     },
+     {
+      "label": "S13",
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "where": "p.2, 1 Introduction",
+      "score": -3.874,
+      "chars": 1292
+     },
+     {
+      "label": "S14",
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "where": "p.7, 5 Evaluation - SentEval",
+      "score": -4.005,
+      "chars": 1449
+     },
+     {
+      "label": "S15",
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "where": "p.4, 4.1 Unsupervised STS",
+      "score": -6.624,
+      "chars": 1502
+     }
+    ],
+    "weak_evidence": true
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 9,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 51703.5,
+   "input": {
+    "messages": 10,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "- **E5 pre‑training** – uses an in‑batch‑negative contrastive objective with a very large batch of **32 K examples** per step【S1】.  \n- **Contriever fine‑tuning on MS MARCO** – fine‑tunes the model with **1 024 samples per batch**【S6】.  \n- **SBERT fine‑tuning on NLI data** – trains the Siamese BERT network with a modest **batch size of 16**【S12】.",
+    "tool_calls": [],
+    "stop_reason": "end"
+   },
+   "usage": {
+    "input_tokens": 7385,
+    "output_tokens": 202,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  }
+ ],
+ "status": "answered",
+ "answer": "- **E5 pre‑training** – uses an in‑batch‑negative contrastive objective with a very large batch of **32 K examples** per step[S1].  \n- **Contriever fine‑tuning on MS MARCO** – fine‑tunes the model with **1 024 samples per batch**[S6].  \n- **SBERT fine‑tuning on NLI data** – trains the Siamese BERT network with a modest **batch size of 16**[S12].",
+ "refusal_reason": null,
+ "citations": [
+  {
+   "label": "S1",
+   "chunk_id": "2212.03533#section-0014",
+   "arxiv_id": "2212.03533",
+   "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+   "page_start": 5,
+   "page_end": 5,
+   "section": "5.1 Pre-training and Fine-tuning Configurations",
+   "char_start": 15826,
+   "char_end": 17175,
+   "text": "5.1 Pre-training and Fine-tuning Configurations\n\nPre-training We pre-train on our proposed text pair dataset for three model sizes: E5small, E5base and E5large initialized from MiniLM [59], bert-base-uncased, and bert-large-uncased-whole-wordmasking respectively. The batch size is set to a large value of 32, 768 to increase the number of negatives. The learning rate is {3, 2, 1}×10−4 for the {small, base, large} models, with linear decay and the first 1, 000 steps for warmup. We pre-train for 20k steps in total with AdamW optimizer, which is approximately 2.5 epochs over the dataset. It takes {16, 32, 64} V100 GPUs and {1, 1, 2} days for the {small, base, large} models. To improve training efficiency and reduce GPU memory usage, we adopt mixed precision training and gradient checkpointing.\n\nFine-tuning is performed on the concatenation of 3 datasets: MS-MARCO passage ranking [8], NQ [32, 30], and NLI [22] datasets. We reuse the mined hard negatives and re-ranker scores from SimLM [58] for the first two datasets. Models are fine-tuned for 3 epochs with batch size 256 on 8 GPUs. Learning rate is {3, 2, 1}×10−5 for the {small, base, large} models with 400 steps warmup. For each example, we use 7 hard negatives. Since the NLI dataset only has 1 hard negative for each example, 6 sentences are randomly sampled from the entire corpus.",
+   "score": 6.6976
+  },
+  {
+   "label": "S6",
+   "chunk_id": "2112.09118#section-0049",
+   "arxiv_id": "2112.09118",
+   "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+   "page_start": 18,
+   "page_end": 19,
+   "section": "B.2 Hyperparameters for multilingual fine-tuning",
+   "char_start": 66937,
+   "char_end": 68252,
+   "text": "B.2 Hyperparameters for multilingual fine-tuning\n\nWe fine-tune mContriever using in-batch negatives, AdamW optimizer (Loshchilov & Hutter, 2019), a learning\n\nrate of 10−5, and a batch size of 1024 samples with a temperature τ of 0.05. On MS MARCO and Mr. TyDi the model is trained for 20k gradient steps. We notice overfitting on NaturalQuestions, and thus reduced the training to 1k gradient steps. We use a warmup of 1000 gradient steps with linear decay afterwards in all cases. Hard negatives are mined on Mr. TyDi with the model trained on MS MARCO. We did not observe significant improvements using hard negatives on MS MARCO and NaturalQuestions.\n\nFor the fine-tuning on MS MARCO of the models initiliazed from mBERT (resp. XLM-R) without contrastive pre-training, we use a temperature τ of 1 (resp. 5). We tried temperatures in {10, 5, 2, 1, 0.1, 0.05} and chose the one leading to the best performance. We observed a decrease in performance for lower temperatures. We fine-tuned mContriever with τ = 0.05 following the temperature used during pre-training. We followed\n\nthe temperature τ = 0.05 used for the training of Contriever, and did not test other temperatures for the contrastive pre-training of the multilingual model, mContriever.\n\nPublished in Transactions on Machine Learning Research (08/2022)",
+   "score": 5.9896
+  },
+  {
+   "label": "S12",
+   "chunk_id": "1908.10084#section-0011",
+   "arxiv_id": "1908.10084",
+   "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+   "page_start": 4,
+   "page_end": 4,
+   "section": "3.1 Training Details",
+   "char_start": 12569,
+   "char_end": 13073,
+   "text": "(Williams et al., 2018) dataset. The SNLI is a collection of 570,000 sentence pairs annotated with the labels contradiction, eintailment, and neutral. MultiNLI contains 430,000 sentence pairs and covers a range of genres of spoken and written text. We fine-tune SBERT with a 3-way softmaxclassifier objective function for one epoch. We used a batch-size of 16, Adam optimizer with learning rate 2e−5, and a linear learning rate warm-up over 10% of the training data. Our default pooling strategy is MEAN.",
+   "score": -1.7478
+  }
+ ],
+ "invalid_citations": [],
+ "budget_exhausted": false,
+ "latency_ms": 77486.4,
+ "error": null,
+ "totals": {
+  "llm_calls": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "input_tokens": 17597,
+  "output_tokens": 442,
+  "cache_read_tokens": 1536,
+  "cost_usd": null,
+  "llm_ms": 71992.0,
+  "tool_ms": 5490.4
+ }
+}

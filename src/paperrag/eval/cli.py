@@ -146,13 +146,27 @@ def cmd_answer(args: argparse.Namespace) -> int:
                 update={"llm_model": args.judge_model, "llm_effort": args.judge_effort}
             )
         )
-    engine = rag.answer_engine(generator, strategy=args.strategy)
-    engine.min_score = min_score
-
     if args.resume:
         out, run_id = Path(args.resume), Path(args.resume).name
     else:
-        run_id, out = new_run("answer")
+        run_id, out = new_run("answer", label="agent" if args.agent else "")
+    engine = rag.answer_engine(generator, strategy=args.strategy)
+    engine.min_score = min_score
+    agent_info = None
+    if args.agent:
+        from ..agent import AgentAnswerEngine, FileTraceStore, build_agent
+
+        if args.recheck_citations:
+            print("--recheck-citations does not apply to agent runs", file=sys.stderr)
+            return 1
+        rag.min_score = min_score  # shown to the agent as a weak-evidence hint per search
+
+        def make_agent():
+            # no ingesting: the evaluation index is the pinned corpus and must not change
+            return build_agent(rag, generator, settings, strategy=args.strategy, allow_ingest=False)
+
+        agent_info = make_agent().config.__dict__ | {"traces": "traces/<run_id>.json"}
+        engine = AgentAnswerEngine(make_agent, store=FileTraceStore(out / "traces"))
     info = environment() | {
         "run_id": run_id,
         "kind": "answer",
@@ -161,7 +175,8 @@ def cmd_answer(args: argparse.Namespace) -> int:
         "n_questions": len(questions),
         "strategy": args.strategy,
         "retrieval": "hybrid+rerank",
-        "top_k": engine.k,
+        "top_k": rag.top_k,
+        "agent": agent_info,
         "refusal_min_score": min_score,
         "refusal_threshold_source": threshold_source,
         "generator": {
@@ -276,6 +291,9 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     a.add_argument("--threshold-from", help="retrieval run dir (default: the latest)")
     a.add_argument("--judge-model", default="qwen/qwen3.8-27b")
     a.add_argument("--no-judge", action="store_true")
+    a.add_argument(
+        "--agent", action="store_true", help="answer with the multi-step agent (traces kept)"
+    )
     a.add_argument("--ids", nargs="*", help="only these question ids")
     a.add_argument("--resume", help="results/answer/<run> to continue")
     a.add_argument("--judge-only", action="store_true", help="with --resume: only judge")

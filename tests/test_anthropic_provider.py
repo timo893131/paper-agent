@@ -168,3 +168,18 @@ def test_stream_text_and_final_usage():
     assert [e.text for e in events if e.type == "text"] == ["Hel", "lo"]
     final = events[-1].response
     assert (final.text, final.stop_reason, final.usage.output_tokens) == ("Hello", "end", 7)
+
+
+def test_text_after_tool_results_joins_the_same_user_turn():
+    from paperrag.llm import ToolCall
+
+    p = AnthropicProvider("claude-opus-5-5", client=object())
+    msgs = [
+        Message(role="user", content="q"),
+        Message(role="assistant", tool_calls=[ToolCall("t1", "search", {"q": "x"})]),
+        Message(role="tool", content="{}", tool_call_id="t1", name="search"),
+        Message(role="user", content="answer now"),
+    ]
+    _, out = p._messages(msgs)
+    assert [m["role"] for m in out] == ["user", "assistant", "user"]
+    assert [b["type"] for b in out[-1]["content"]] == ["tool_result", "text"]
