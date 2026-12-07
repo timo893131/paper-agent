@@ -12,8 +12,9 @@ import json
 from collections.abc import Iterator
 from typing import Any
 
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 
+from . import http_stats
 from .base import (
     LLMError,
     LLMRefusal,
@@ -41,7 +42,10 @@ class OpenAIProvider:
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
-        self.client = client or OpenAI(api_key=api_key)
+        self.client = client or OpenAI(
+            api_key=api_key,
+            http_client=DefaultHttpxClient(event_hooks=http_stats.event_hooks()),
+        )
 
     # ---- request building -------------------------------------------------
     def _input(self, messages: list[Message]) -> tuple[str, list[Any]]:
@@ -145,14 +149,18 @@ class OpenAIProvider:
 
     # ---- public API -------------------------------------------------------
     def complete(self, messages, tools: list[ToolSpec] | None = None, max_tokens=None):
-        return self._parse(
-            self.client.responses.create(**self._request(messages, tools, max_tokens))
-        )
+        with http_stats.track() as stats:
+            raw = self.client.responses.create(**self._request(messages, tools, max_tokens))
+        response = self._parse(raw)
+        response.http = stats.to_dict()
+        return response
 
     def stream(self, messages, max_tokens=None) -> Iterator[StreamEvent]:
         params = self._request(messages, None, max_tokens)
         final = None
-        for event in self.client.responses.create(**params, stream=True):
+        with http_stats.track() as stats:  # retries happen before the first event
+            events = self.client.responses.create(**params, stream=True)
+        for event in events:
             if event.type == "response.output_text.delta":
                 yield StreamEvent(type="text", text=event.delta)
             elif event.type in ("response.completed", "response.incomplete"):
@@ -163,4 +171,6 @@ class OpenAIProvider:
                 raise LLMError(f"OpenAI stream error: {event.message}")
         if final is None:
             raise LLMError("OpenAI stream ended without a final response")
-        yield StreamEvent(type="done", response=self._parse(final))
+        response = self._parse(final)
+        response.http = stats.to_dict()
+        yield StreamEvent(type="done", response=response)

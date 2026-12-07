@@ -11,10 +11,12 @@ Notes for current models (Claude Opus 5.5 default):
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import ExitStack
 from typing import Any
 
 import anthropic
 
+from . import http_stats
 from .base import (
     LLMRefusal,
     LLMResponse,
@@ -56,8 +58,11 @@ class AnthropicProvider:
         self.max_tokens = max_tokens
         self.fallbacks = fallbacks
         # With no api_key the SDK resolves ANTHROPIC_API_KEY or an `ant auth login` profile.
+        http = anthropic.DefaultHttpxClient(event_hooks=http_stats.event_hooks())
         self.client = client or (
-            anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
+            anthropic.Anthropic(api_key=api_key, http_client=http)
+            if api_key
+            else anthropic.Anthropic(http_client=http)
         )
 
     # ---- request building -------------------------------------------------
@@ -156,16 +161,22 @@ class AnthropicProvider:
 
     # ---- public API -------------------------------------------------------
     def complete(self, messages, tools: list[ToolSpec] | None = None, max_tokens=None):
-        return self._parse(
-            self.client.beta.messages.create(**self._request(messages, tools, max_tokens))
-        )
+        with http_stats.track() as stats:
+            raw = self.client.beta.messages.create(**self._request(messages, tools, max_tokens))
+        response = self._parse(raw)
+        response.http = stats.to_dict()
+        return response
 
     def stream(self, messages, max_tokens=None) -> Iterator[StreamEvent]:
-        with self.client.beta.messages.stream(
-            **self._request(messages, None, max_tokens)
-        ) as stream:
+        with ExitStack() as stack:
+            with http_stats.track() as stats:  # the request (and its retries) is sent here
+                stream = stack.enter_context(
+                    self.client.beta.messages.stream(**self._request(messages, None, max_tokens))
+                )
             for event in stream:
                 if event.type == "text":
                     yield StreamEvent(type="text", text=event.text)
             final = stream.get_final_message()
-        yield StreamEvent(type="done", response=self._parse(final))
+        response = self._parse(final)
+        response.http = stats.to_dict()
+        yield StreamEvent(type="done", response=response)

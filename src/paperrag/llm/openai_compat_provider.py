@@ -14,8 +14,9 @@ from collections.abc import Iterator
 from typing import Any
 
 import openai
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 
+from . import http_stats
 from .base import (
     LLMError,
     LLMRefusal,
@@ -93,7 +94,10 @@ class OpenAICompatibleProvider:
         self.max_tokens = max_tokens
         # A placeholder key is fine when a proxy injects the real one.
         self.client = client or OpenAI(
-            base_url=base_url, api_key=api_key or "unset", max_retries=max_retries
+            base_url=base_url,
+            api_key=api_key or "unset",
+            max_retries=max_retries,
+            http_client=DefaultHttpxClient(event_hooks=http_stats.event_hooks()),
         )
 
     def _messages(self, messages: list[Message]) -> list[dict[str, Any]]:
@@ -185,12 +189,15 @@ class OpenAICompatibleProvider:
 
     def complete(self, messages, tools: list[ToolSpec] | None = None, max_tokens=None):
         try:
-            completion = self.client.chat.completions.create(
-                **self._request(messages, tools, max_tokens)
-            )
+            with http_stats.track() as stats:
+                completion = self.client.chat.completions.create(
+                    **self._request(messages, tools, max_tokens)
+                )
         except openai.APIError as exc:  # after the SDK's own retries
             raise LLMError(f"{self.name} request failed: {exc}") from exc
-        return self._parse(completion)
+        response = self._parse(completion)
+        response.http = stats.to_dict()
+        return response
 
     def stream(self, messages, max_tokens=None) -> Iterator[StreamEvent]:
         try:
@@ -204,7 +211,9 @@ class OpenAICompatibleProvider:
         think = _ThinkFilter()
         parts: list[str] = []
         usage, finish, model = None, None, self.model
-        for chunk in self.client.chat.completions.create(**params):
+        with http_stats.track() as stats:  # retries happen before the first chunk
+            chunks = self.client.chat.completions.create(**params)
+        for chunk in chunks:
             model = chunk.model or model
             if chunk.usage is not None:
                 usage = chunk.usage
@@ -235,5 +244,6 @@ class OpenAICompatibleProvider:
                 provider=self.name,
                 model=model,
                 stop_reason=stop,
+                http=stats.to_dict(),
             ),
         )

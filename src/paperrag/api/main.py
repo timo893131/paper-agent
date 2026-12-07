@@ -1,5 +1,5 @@
 """HTTP API: health, configuration, papers (ingest), search, RAG question answering (SSE),
-the research agent (SSE, with stored traces) and plain chat (SSE).
+the research agent (SSE), the query log (traces of both, with statistics) and plain chat (SSE).
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from .. import __version__
 from ..agent import build_agent, trace_store
 from ..config import Settings, get_settings
 from ..llm import LLMError, LLMProvider, Message, cost_usd, get_llm
+from ..querylog import ask_trace, save_quietly, stats
 from ..rag import arxiv
 from ..rag.answer import hit_summary
 from ..rag.catalog import PaperRecord
@@ -211,17 +212,27 @@ class AskRequest(BaseModel):
 
 
 @app.post("/v1/ask", response_class=EventSourceResponse)
-def ask(req: AskRequest, rag: RAGDep, llm: LLMDep) -> Iterator[ServerSentEvent]:
+def ask(
+    req: AskRequest, rag: RAGDep, llm: LLMDep, settings: SettingsDep
+) -> Iterator[ServerSentEvent]:
     """RAG answer as SSE: `retrieval`, `token`*, `citations`, `done`
-    (or `retrieval`, `refusal`, `done` when the evidence is insufficient)."""
+    (or `retrieval`, `refusal`, `done` when the evidence is insufficient).
+    The request is stored in the query log; `done` carries its `run_id`."""
     try:
         engine = rag.answer_engine(llm, req.strategy)
     except KeyError as exc:
         yield ServerSentEvent(event="error", data={"message": str(exc)})
         return
+    request = req.model_dump() | {"strategy": req.strategy or rag.default_strategy}
+    events: list[tuple[str, dict]] = []
     for name, data in engine.stream(
         req.question, arxiv_ids=req.arxiv_ids, mode=req.mode, rerank=req.rerank
     ):
+        events.append((name, data))
+        if name == "done":
+            trace = ask_trace(req.question, request, events, llm.name, llm.model)
+            if save_quietly(trace_store(settings), trace):
+                data = data | {"run_id": trace.run_id}
         yield ServerSentEvent(event=name, data=data)
 
 
@@ -255,12 +266,11 @@ def agent_run(
     except (arxiv.ArxivError, KeyError) as exc:
         yield ServerSentEvent(event="error", data={"message": str(exc)})
         return
-    store = trace_store(settings)
     for name, data in agent.run(req.question):
         if name == "step":
             yield ServerSentEvent(event="step", data=data.to_dict())
         elif name == "done":
-            store.save(data)
+            save_quietly(trace_store(settings), data)
             yield ServerSentEvent(event="done", data=data.to_dict())
         else:
             yield ServerSentEvent(event=name, data=data)
@@ -268,15 +278,45 @@ def agent_run(
 
 @app.get("/v1/agent/runs")
 def agent_runs(settings: SettingsDep, limit: int = 50) -> dict:
-    return {"runs": trace_store(settings).list(limit=max(1, min(limit, 200)))}
+    return {"runs": trace_store(settings).list(limit=max(1, min(limit, 200)), kind="agent")}
 
 
 @app.get("/v1/agent/runs/{run_id}")
 def agent_run_trace(run_id: str, settings: SettingsDep) -> dict:
+    return get_trace(run_id, settings)
+
+
+# ---- query log -----------------------------------------------------------------------
+TraceKind = Literal["ask", "agent"]
+TraceStatus = Literal["answered", "refused", "error"]
+
+
+@app.get("/v1/traces")
+def list_traces(
+    settings: SettingsDep,
+    limit: int = 50,
+    kind: TraceKind | None = None,
+    status: TraceStatus | None = None,
+) -> dict:
+    """Recent questions and agent runs, newest first, as summary rows."""
+    runs = trace_store(settings).list(limit=max(1, min(limit, 500)), kind=kind, status=status)
+    return {"runs": runs}
+
+
+@app.get("/v1/traces/stats")
+def trace_stats(settings: SettingsDep, limit: int = 200) -> dict:
+    """Aggregates over the most recent `limit` runs, per kind: status counts, answered
+    latency p50/p95, tokens, cost (None if any call has no price), rate-limit retries."""
+    rows = trace_store(settings).list(limit=max(1, min(limit, 1000)))
+    return {"window": len(rows), "by_kind": stats(rows)}
+
+
+@app.get("/v1/traces/{run_id}")
+def get_trace(run_id: str, settings: SettingsDep) -> dict:
     try:
         return trace_store(settings).get(run_id)
     except KeyError as exc:
-        raise HTTPException(404, f"no agent run {run_id}") from exc
+        raise HTTPException(404, f"no run {run_id}") from exc
 
 
 @app.post("/v1/chat", response_class=EventSourceResponse)

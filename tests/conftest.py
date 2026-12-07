@@ -18,6 +18,7 @@ def isolated_env(monkeypatch, tmp_path):
         "ANTHROPIC_FALLBACKS",
     ):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("TRACE_BACKEND", "file")  # Postgres only in integration tests
     monkeypatch.setenv("WARM_UP", "false")  # never load real models from the API in unit tests
     from paperrag.config import get_settings
 

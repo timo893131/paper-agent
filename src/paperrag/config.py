@@ -42,6 +42,8 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql://paperrag:paperrag@localhost:5432/paperrag"
     qdrant_url: str = "http://localhost:6333"
+    # Query log (every API question and agent run): Postgres, or JSON files under data_dir/traces
+    trace_backend: Literal["postgres", "file"] = "postgres"
 
     # ---- RAG ----------------------------------------------------------------------------
     data_dir: str = "data"  # downloaded PDFs are cached under data/pdfs

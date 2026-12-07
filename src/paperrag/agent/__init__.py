@@ -3,8 +3,6 @@ step recorded in an inspectable trace."""
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from ..config import Settings
 from ..llm import LLMProvider
 from ..rag.services import RAG
@@ -53,5 +51,8 @@ def build_agent(
     return Agent(llm, toolbox, cfg)
 
 
-def trace_store(settings: Settings) -> FileTraceStore:
-    return FileTraceStore(Path(settings.data_dir) / "traces")
+def trace_store(settings: Settings):
+    """The query log the API writes to (Postgres, or files under data_dir/traces)."""
+    from ..querylog import get_trace_store
+
+    return get_trace_store(settings)

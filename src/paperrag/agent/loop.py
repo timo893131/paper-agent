@@ -169,6 +169,7 @@ class Agent:
                 },
                 usage=_usage(resp.usage),
                 cost_usd=cost_usd(resp.provider, resp.model, resp.usage),
+                http=resp.http,
             )
             trace.steps.append(step)
             yield "step", step
