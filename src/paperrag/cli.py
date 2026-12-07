@@ -120,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
     from .eval.cli import add_parser as add_eval_parser
 
     add_eval_parser(sub)
+    from .finetune.cli import add_parser as add_ft_parser
+
+    add_ft_parser(sub)
     args = parser.parse_args(argv)
     return args.func(args)
 

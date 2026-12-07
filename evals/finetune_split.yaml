@@ -1,0 +1,449 @@
+# Fine-tuning papers, disjoint from evals/corpus.yaml (the test set). Built by
+# `paperrag ft split`; versions are pinned so the training data can be rebuilt.
+meta:
+  built_utc: '2026-12-07T00:53:54+00:00'
+  method: arXiv search (relevance, every query word required, categories cs.CL or cs.IR), round-robin
+    over the queries below; titles matching \b(survey|review|tutorial|overview|position paper)\b excluded,
+    published 2019 or later, evaluation-corpus papers excluded; every k-th paper to val
+  queries:
+  - retrieval augmented generation
+  - dense passage retrieval
+  - passage re-ranking
+  - sentence embeddings contrastive learning
+  - open-domain question answering retrieval
+  - multi-hop question answering retrieval
+  - query expansion large language models
+  - learned sparse retrieval
+  - text embedding model training
+  - hallucination large language models
+  - LLM judge evaluation
+  - long context language models
+  - language models tool use
+  - knowledge graph retrieval augmented generation
+  - fact verification evidence retrieval
+  - conversational search question answering
+  - attribution citation language models
+  - in-context learning demonstration retrieval
+  - instruction tuning language models
+  - chain-of-thought reasoning prompting
+train:
+- id: 2402.12317v2
+  title: 'EVOR: Evolving Retrieval for Code Generation'
+  query: retrieval augmented generation
+- id: 2108.06279v2
+  title: On Single and Multiple Representations in Dense Passage Retrieval
+  query: dense passage retrieval
+- id: 2110.07367v2
+  title: 'RocketQAv2: A Joint Training Method for Dense Passage Retrieval and Passage Re-ranking'
+  query: passage re-ranking
+- id: 2110.15725v1
+  title: Batch-Softmax Contrastive Loss for Pairwise Sentence Scoring Tasks
+  query: sentence embeddings contrastive learning
+- id: 2109.11085v1
+  title: Towards Universal Dense Retrieval for Open-domain Question Answering
+  query: open-domain question answering retrieval
+- id: 2404.14464v1
+  title: 'Tree of Reviews: A Tree-based Dynamic Iterative Retrieval Framework for Multi-hop Question Answering'
+  query: multi-hop question answering retrieval
+- id: 2402.18031v1
+  title: Corpus-Steered Query Expansion with Large Language Models
+  query: query expansion large language models
+- id: 2601.17500v1
+  title: 'To Case or Not to Case: An Empirical Study in Learned Sparse Retrieval'
+  query: learned sparse retrieval
+- id: 2506.22486v1
+  title: Hallucination Detection with Small Language Models
+  query: hallucination large language models
+- id: 2504.11972v3
+  title: 'Reassessing Extractive QA Datasets at Scale: LLM-as-a-Judge and In-Depth Analyses'
+  query: LLM judge evaluation
+- id: 2612.05460v1
+  title: 'Solving One Problem with Another: Linear-Cost Diffusion for Long-Context Language Modeling'
+  query: long context language models
+- id: 2405.07551v1
+  title: 'MuMath-Code: Combining Tool-Use Large Language Models with Multi-perspective Data Augmentation
+    for Mathematical Reasoning'
+  query: language models tool use
+- id: 2607.11464v1
+  title: 'FAIR GraphRAG: A Retrieval-Augmented Generation Approach for Semantic Data Analysis'
+  query: knowledge graph retrieval augmented generation
+- id: 2012.08919v2
+  title: 'Multilingual Evidence Retrieval and Fact Verification to Combat Global Disinformation: The Power
+    of Polyglotism'
+  query: fact verification evidence retrieval
+- id: 2010.06835v2
+  title: A Wrong Answer or a Wrong Question? An Intricate Relationship between Question Reformulation
+    and Answer Selection in Conversational Question Answering
+  query: conversational search question answering
+- id: 2408.04568v1
+  title: Learning Fine-Grained Grounded Citations for Attributed Large Language Models
+  query: attribution citation language models
+- id: 2312.10793v3
+  title: Demystifying Instruction Mixing for Fine-tuning Large Language Models
+  query: instruction tuning language models
+- id: 2410.03595v1
+  title: Understanding Reasoning in Chain-of-Thought from the Hopfieldian View
+  query: chain-of-thought reasoning prompting
+- id: 2502.00306v2
+  title: Riddle Me This! Stealthy Membership Inference for Retrieval-Augmented Generation
+  query: retrieval augmented generation
+- id: 2210.15133v1
+  title: Retrieval Oriented Masking Pre-training Language Model for Dense Passage Retrieval
+  query: dense passage retrieval
+- id: 1905.01758v1
+  title: Investigating the Successes and Failures of BERT for Passage Re-Ranking
+  query: passage re-ranking
+- id: 2106.04791v1
+  title: Sentence Embeddings using Supervised Contrastive Learning
+  query: sentence embeddings contrastive learning
+- id: 2106.00882v1
+  title: Efficient Passage Retrieval with Hashing for Open-domain Question Answering
+  query: open-domain question answering retrieval
+- id: 2204.09140v2
+  title: Multi-hop Question Answering
+  query: multi-hop question answering retrieval
+- id: 2410.14609v2
+  title: 'DiSCo: LLM Knowledge Distillation for Efficient Sparse Retrieval in Conversational Search'
+  query: learned sparse retrieval
+- id: 2607.18666v1
+  title: 'Fusion Embedding: A Unified Embedding Space for Text, Image, Video, and Audio'
+  query: text embedding model training
+- id: 2409.11353v3
+  title: 'THaMES: An End-to-End Tool for Hallucination Mitigation and Evaluation in Large Language Models'
+  query: hallucination large language models
+- id: 2406.11657v1
+  title: Can LLM be a Personalized Judge?
+  query: LLM judge evaluation
+- id: 2502.17129v2
+  title: Thus Spake Long-Context Large Language Model
+  query: long context language models
+- id: 2503.01763v2
+  title: 'Retrieval Models Aren''t Tool-Savvy: Benchmarking Tool Retrieval for Large Language Models'
+  query: language models tool use
+- id: 2602.22219v1
+  title: Comparative Analysis of Neural Retriever-Reranker Pipelines for Retrieval-Augmented Generation
+    over Knowledge Graphs in E-commerce Applications
+  query: knowledge graph retrieval augmented generation
+- id: 2310.11675v3
+  title: 'From Relevance to Utility: Evidence Retrieval with Feedback for Fact Verification'
+  query: fact verification evidence retrieval
+- id: 2211.07066v2
+  title: Controllable Citation Sentence Generation with Language Models
+  query: attribution citation language models
+- id: 2305.04320v2
+  title: Unified Demonstration Retriever for In-Context Learning
+  query: in-context learning demonstration retrieval
+- id: 2310.04793v2
+  title: 'FinGPT: Instruction Tuning Benchmark for Open-Source Large Language Models in Financial Datasets'
+  query: instruction tuning language models
+- id: 2201.11903v6
+  title: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models
+  query: chain-of-thought reasoning prompting
+- id: 2507.23334v2
+  title: 'MUST-RAG: MUSical Text Question Answering with Retrieval Augmented Generation'
+  query: retrieval augmented generation
+- id: 2301.05508v1
+  title: Do the Findings of Document and Passage Retrieval Generalize to the Retrieval of Responses for
+    Dialogues?
+  query: dense passage retrieval
+- id: 2101.06980v1
+  title: Mitigating the Position Bias of Transformer Models in Passage Re-Ranking
+  query: passage re-ranking
+- id: 2211.04928v2
+  title: 'miCSE: Mutual Information Contrastive Learning for Low-shot Sentence Embeddings'
+  query: sentence embeddings contrastive learning
+- id: 2510.25621v1
+  title: 'FARSIQA: Faithful and Advanced RAG System for Islamic Question Answering'
+  query: multi-hop question answering retrieval
+- id: 2303.07678v2
+  title: 'Query2doc: Query Expansion with Large Language Models'
+  query: query expansion large language models
+- id: 2601.15518v2
+  title: 'DS@GT at TREC TOT 2025: Bridging Vague Recollection with Fusion Retrieval and Learned Reranking'
+  query: learned sparse retrieval
+- id: 2602.15547v2
+  title: 'jina-embeddings-v5-text: Task-Targeted Embedding Distillation'
+  query: text embedding model training
+- id: 2503.21676v2
+  title: How do language models learn facts? Dynamics, curricula and hallucinations
+  query: hallucination large language models
+- id: 2610.30512v1
+  title: 'Behind Aggregate Scores: What Systematically Varying Arena-Hard''s LLM Judge Reveals'
+  query: LLM judge evaluation
+- id: 2506.01265v1
+  title: 'Beyond In-Context Learning: Aligning Long-form Generation of Large Language Models via Task-Inherent
+    Attribute Guidelines'
+  query: long context language models
+- id: 2603.01691v1
+  title: Building a Strong Instruction Language Model for a Less-Resourced Language
+  query: language models tool use
+- id: 2204.05511v3
+  title: 'GERE: Generative Evidence Retrieval for Fact Verification'
+  query: fact verification evidence retrieval
+- id: 1905.05412v2
+  title: BERT with History Answer Embedding for Conversational Question Answering
+  query: conversational search question answering
+- id: 2405.02228v5
+  title: 'Abstention vs. Hallucination: Benchmarking LLM Source Attribution for Scientific Citations'
+  query: attribution citation language models
+- id: 2608.29004v1
+  title: Context-Aware Interpretable Representations for Retrieval and Graph Convolutional Network Classification
+  query: in-context learning demonstration retrieval
+- id: 2402.11690v1
+  title: 'Vision-Flan: Scaling Human-Labeled Tasks in Visual Instruction Tuning'
+  query: instruction tuning language models
+- id: 2306.14308v1
+  title: 'Let''s Do a Thought Experiment: Using Counterfactuals to Improve Moral Reasoning'
+  query: chain-of-thought reasoning prompting
+- id: 2510.22344v1
+  title: 'FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation'
+  query: retrieval augmented generation
+- id: 2406.18960v1
+  title: A Surprisingly Simple yet Effective Multi-Query Rewriting Method for Conversational Passage Retrieval
+  query: dense passage retrieval
+- id: 2204.10298v1
+  title: 'DiffCSE: Difference-based Contrastive Learning for Sentence Embeddings'
+  query: sentence embeddings contrastive learning
+- id: 2110.15439v1
+  title: Dense Hierarchical Retrieval for Open-Domain Question Answering
+  query: open-domain question answering retrieval
+- id: 2506.00491v1
+  title: Optimizing Question Semantic Space for Dynamic Retrieval-Augmented Multi-hop Question Answering
+  query: multi-hop question answering retrieval
+- id: 2310.19056v3
+  title: 'MILL: Mutual Verification with Large Language Models for Zero-Shot Query Expansion'
+  query: query expansion large language models
+- id: 2401.11509v2
+  title: Simple Domain Adaptation for Sparse Retrievers
+  query: learned sparse retrieval
+- id: 2502.07972v3
+  title: Training Sparse Mixture Of Experts Text Embedding Models
+  query: text embedding model training
+- id: 2310.00259v3
+  title: 'AutoHall: Automated Factuality Hallucination Dataset Generation for Large Language Models'
+  query: hallucination large language models
+- id: 2408.13006v2
+  title: 'Systematic Evaluation of LLM-as-a-Judge in LLM Alignment Tasks: Explainable Metrics and Diverse
+    Prompt Templates'
+  query: LLM judge evaluation
+- id: 2609.26693v1
+  title: 'Measuring the Serving Stack Instead of the Model: Hidden Confounds in Local Tool-Use Evaluation'
+  query: language models tool use
+- id: 2608.25489v4
+  title: A Storage-Retrieval Gap in Parametric Knowledge Graph Memory
+  query: knowledge graph retrieval augmented generation
+- id: 2105.00826v2
+  title: 'WhatTheWikiFact: Fact-Checking Claims Against Wikipedia'
+  query: fact verification evidence retrieval
+- id: 2605.05991v1
+  title: A Case-Driven Multi-Agent Framework for E-Commerce Search Relevance
+  query: conversational search question answering
+- id: 2410.11217v1
+  title: On the Capacity of Citation Generation by Large Language Models
+  query: attribution citation language models
+- id: 2607.27959v1
+  title: 'FiRE: Enhancing MLLMs with Fine-Grained Context Learning for Complex Image Retrieval'
+  query: in-context learning demonstration retrieval
+- id: 2408.16440v2
+  title: Instruction-tuned Large Language Models for Machine Translation in the Medical Domain
+  query: instruction tuning language models
+- id: 2611.37660v1
+  title: Spontaneous reasoning reorders language models' gains from chain-of-thought
+  query: chain-of-thought reasoning prompting
+- id: 2205.02303v1
+  title: Analysing the Robustness of Dual Encoders for Dense Retrieval Against Misspellings
+  query: dense passage retrieval
+- id: 2204.11673v1
+  title: Incorporating Explicit Knowledge in Pre-trained Language Models for Passage Re-ranking
+  query: passage re-ranking
+- id: 2305.07424v2
+  title: Instance Smoothed Contrastive Learning for Unsupervised Sentence Embedding
+  query: sentence embeddings contrastive learning
+- id: 2409.13483v1
+  title: A Multimodal Dense Retrieval Approach for Speech-Based Open-Domain Question Answering
+  query: open-domain question answering retrieval
+- id: 2510.14278v2
+  title: 'PRISM: Agentic Retrieval with LLMs for Multi-Hop Question Answering'
+  query: multi-hop question answering retrieval
+- id: 2410.13765v2
+  title: Knowledge-Aware Query Expansion with Large Language Models for Textual and Relational Retrieval
+  query: query expansion large language models
+- id: 2604.07863v1
+  title: Task-Adaptive Retrieval over Agentic Multi-Modal Web Histories via Learned Graph Memory
+  query: learned sparse retrieval
+- id: 2405.17428v3
+  title: 'NV-Embed: Improved Techniques for Training LLMs as Generalist Embedding Models'
+  query: text embedding model training
+- id: 2509.18658v1
+  title: 'Analyzing Uncertainty of LLM-as-a-Judge: Interval Evaluations with Conformal Prediction'
+  query: LLM judge evaluation
+- id: 2609.31382v1
+  title: 'Highlight-Then-Summarize: Learning to Compress Evidence for Long-Context Understanding'
+  query: long context language models
+- id: 2607.05441v1
+  title: 'PORTS: Preference-Optimized Retrievers for Tool Selection with Large Language Models'
+  query: language models tool use
+- id: 2601.05254v3
+  title: 'TagRAG: Tag-guided Hierarchical Knowledge Graph Retrieval-Augmented Generation'
+  query: knowledge graph retrieval augmented generation
+- id: 2109.06480v1
+  title: Logic-level Evidence Retrieval and Graph-based Verification Network for Table-based Fact Verification
+  query: fact verification evidence retrieval
+- id: 2401.11463v1
+  title: Estimating the Usefulness of Clarifying Questions and Answers for Conversational Search
+  query: conversational search question answering
+- id: 2606.03728v1
+  title: Re-Ranking Through an Attribution Lens for Citation Quality in Legal QA
+  query: attribution citation language models
+- id: 2411.00744v2
+  title: 'CARROT: A Learned Cost-Constrained Retrieval Optimization System for RAG'
+  query: in-context learning demonstration retrieval
+- id: 2402.10200v2
+  title: Chain-of-Thought Reasoning Without Prompting
+  query: chain-of-thought reasoning prompting
+- id: 2512.24268v1
+  title: 'RAGPart & RAGMask: Retrieval-Stage Defenses Against Corpus Poisoning in Retrieval-Augmented
+    Generation'
+  query: retrieval augmented generation
+- id: 2508.09534v1
+  title: Improving Dense Passage Retrieval with Multiple Positive Passages
+  query: dense passage retrieval
+- id: 2108.08513v2
+  title: Fast Passage Re-ranking with Contextualized Exact Term Matching and Efficient Passage Expansion
+  query: passage re-ranking
+- id: 2310.06918v2
+  title: Improving Contrastive Learning of Sentence Embeddings with Focal-InfoNCE
+  query: sentence embeddings contrastive learning
+- id: 2307.11278v3
+  title: Generator-Retriever-Generator Approach for Open-Domain Question Answering
+  query: open-domain question answering retrieval
+- id: 2501.07813v2
+  title: 'Talk to Right Specialists: Iterative Routing in Multi-agent Systems for Question Answering'
+  query: multi-hop question answering retrieval
+- id: 2401.06311v3
+  title: Exploring the Best Practices of Query Expansion with Large Language Models
+  query: query expansion large language models
+- id: 2509.12892v1
+  title: 'Conan-Embedding-v2: Training an LLM from Scratch for Text Embeddings'
+  query: text embedding model training
+- id: 2604.17982v1
+  title: Mitigating Multimodal Hallucination via Phase-wise Self-reward
+  query: hallucination large language models
+- id: 2609.29709v2
+  title: Three Ways Classical Test Theory Can Mislead About LLM Judges
+  query: LLM judge evaluation
+- id: 2508.06447v2
+  title: 'SlimInfer: Accelerating Long-Context LLM Inference via Dynamic Token Pruning'
+  query: long context language models
+- id: 2310.07826v1
+  title: 'Antarlekhaka: A Comprehensive Tool for Multi-task Natural Language Annotation'
+  query: language models tool use
+- id: 2508.09460v1
+  title: 'Towards Self-cognitive Exploration: Metacognitive Knowledge Graph Retrieval Augmented Generation'
+  query: knowledge graph retrieval augmented generation
+- id: 2508.11122v1
+  title: '+VeriRel: Verification Feedback to Enhance Document Retrieval for Scientific Fact Checking'
+  query: fact verification evidence retrieval
+- id: 2201.09146v2
+  title: Question rewriting? Assessing its importance for conversational question answering
+  query: conversational search question answering
+- id: 2305.14128v1
+  title: 'Dr.ICL: Demonstration-Retrieved In-context Learning'
+  query: in-context learning demonstration retrieval
+- id: 2304.12244v3
+  title: 'WizardLM: Empowering large pre-trained language models to follow complex instructions'
+  query: instruction tuning language models
+- id: 2511.04654v1
+  title: Logit-Entropy Adaptive Stopping Heuristic for Efficient Chain-of-Thought Reasoning
+  query: chain-of-thought reasoning prompting
+- id: 2602.07525v1
+  title: 'IGMiRAG: Intuition-Guided Retrieval-Augmented Generation with Adaptive Mining of In-Depth Memory'
+  query: retrieval augmented generation
+- id: 2402.11035v3
+  title: 'Dense Passage Retrieval: Is it Retrieving?'
+  query: dense passage retrieval
+- id: 2404.06912v5
+  title: 'Set-Encoder: Permutation-Invariant Inter-Passage Attention for Listwise Passage Re-Ranking with
+    Cross-Encoders'
+  query: passage re-ranking
+- id: 2505.22202v2
+  title: Latent Reasoning via Sentence Embedding Prediction
+  query: sentence embeddings contrastive learning
+- id: 2309.11392v1
+  title: Retrieving Supporting Evidence for Generative Question Answering
+  query: open-domain question answering retrieval
+- id: 2506.04760v1
+  title: 'Exp4Fuse: A Rank Fusion Framework for Enhanced Sparse Retrieval using Large Language Model-based
+    Query Expansion'
+  query: query expansion large language models
+- id: 2402.07736v1
+  title: Multimodal Learned Sparse Retrieval for Image Suggestion
+  query: learned sparse retrieval
+- id: 2201.10005v1
+  title: Text and Code Embeddings by Contrastive Pre-Training
+  query: text embedding model training
+- id: 2310.05189v2
+  title: Factuality Challenges in the Era of Large Language Models
+  query: hallucination large language models
+- id: 2611.39969v1
+  title: Agreement With Humans Is Not a Property of the Judge
+  query: LLM judge evaluation
+- id: 2402.10171v1
+  title: Data Engineering for Scaling Language Models to 128K Context
+  query: long context language models
+- id: 2208.11057v3
+  title: 'Prompting as Probing: Using Language Models for Knowledge Base Construction'
+  query: language models tool use
+- id: 2504.09823v1
+  title: RAKG:Document-level Retrieval Augmented Knowledge Graph Construction
+  query: knowledge graph retrieval augmented generation
+val:
+- id: 1911.01196v1
+  title: Spherical Text Embedding
+  query: text embedding model training
+- id: 2503.17876v1
+  title: Satisfactory Medical Consultation based on Terminology-Enhanced Information Retrieval and Emotional
+    In-Context Learning
+  query: in-context learning demonstration retrieval
+- id: 2305.03653v1
+  title: Query Expansion by Prompting Large Language Models
+  query: query expansion large language models
+- id: 2005.11364v1
+  title: Open-Retrieval Conversational Question Answering
+  query: conversational search question answering
+- id: 1906.06606v1
+  title: Multi-Hop Paragraph Retrieval for Open-Domain Question Answering
+  query: open-domain question answering retrieval
+- id: 2410.20724v4
+  title: 'Simple Is Effective: The Roles of Graphs and Large Language Models in Knowledge-Graph-Based
+    Retrieval-Augmented Generation'
+  query: knowledge graph retrieval augmented generation
+- id: 2204.07496v4
+  title: Improving Passage Retrieval with Zero-Shot Question Generation
+  query: passage re-ranking
+- id: 2602.02159v1
+  title: 'Focus-dLLM: Accelerating Long-Context Diffusion LLM Inference via Confidence-Guided Context
+    Focusing'
+  query: long context language models
+- id: 2601.11863v1
+  title: Utilizing Metadata for Better Retrieval-Augmented Generation
+  query: retrieval augmented generation
+- id: 2307.15343v2
+  title: 'Med-HALT: Medical Domain Hallucination Test for Large Language Models'
+  query: hallucination large language models
+- id: 2311.18215v1
+  title: Automatic Construction of a Korean Toxic Instruction Dataset for Ethical Tuning of Large Language
+    Models
+  query: instruction tuning language models
+- id: 2408.11119v2
+  title: 'Mistral-SPLADE: LLMs for better Learned Sparse Retrieval'
+  query: learned sparse retrieval
+- id: 2505.06324v1
+  title: 'Document Attribution: Examining Citation Relationships using Large Language Models'
+  query: attribution citation language models
+- id: 2406.14891v2
+  title: Generate-then-Ground in Retrieval-Augmented Generation for Multi-hop Question Answering
+  query: multi-hop question answering retrieval
+- id: 2407.15291v2
+  title: Evidence-Based Temporal Fact Verification
+  query: fact verification evidence retrieval

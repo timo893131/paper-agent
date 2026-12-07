@@ -64,6 +64,26 @@ def _throttle() -> None:
     _last_call = time.monotonic()
 
 
+_RETRY_STATUS = {429, 500, 502, 503, 504}
+_RETRIES = 5
+_BACKOFF_S = 10.0
+
+
+def _get(c: httpx.Client, url: str, params: dict | None = None) -> httpx.Response:
+    """GET with the polite pause, retrying rate limits and server errors with backoff
+    (arXiv answers bursts with 429/503 and sometimes a Retry-After header)."""
+    for attempt in range(_RETRIES + 1):
+        _throttle()
+        resp = c.get(url, params=params)
+        if resp.status_code not in _RETRY_STATUS or attempt == _RETRIES:
+            resp.raise_for_status()
+            return resp
+        retry_after = resp.headers.get("retry-after", "")
+        wait = float(retry_after) if retry_after.isdigit() else _BACKOFF_S * 2**attempt
+        time.sleep(min(wait, 300.0))
+    raise AssertionError("unreachable")
+
+
 def _client(client: httpx.Client | None) -> httpx.Client:
     return client or httpx.Client(
         headers={"User-Agent": USER_AGENT}, timeout=60, follow_redirects=True
@@ -101,9 +121,7 @@ def fetch_metadata(ids: list[str], client: httpx.Client | None = None) -> list[P
     if not ids:
         return []
     c = _client(client)
-    _throttle()
-    resp = c.get(API_URL, params={"id_list": ",".join(ids), "max_results": len(ids)})
-    resp.raise_for_status()
+    resp = _get(c, API_URL, params={"id_list": ",".join(ids), "max_results": len(ids)})
     # The API does not promise to return entries in id_list order: match on the base id.
     by_base = {m.arxiv_id: m for m in parse_feed(resp.text)}
     out = []
@@ -119,16 +137,26 @@ def fetch_metadata(ids: list[str], client: httpx.Client | None = None) -> list[P
 
 
 def search(
-    query: str, max_results: int = 10, client: httpx.Client | None = None
+    query: str,
+    max_results: int = 10,
+    client: httpx.Client | None = None,
+    categories: list[str] | None = None,
+    all_terms: bool = False,
 ) -> list[PaperMeta]:
-    """Full-text search over arXiv (title, abstract, authors), most relevant first."""
+    """Full-text search over arXiv (title, abstract, authors), most relevant first.
+
+    `all:a b` matches papers with any of the words; all_terms=True requires every word.
+    categories (e.g. ["cs.CL", "cs.IR"]) restricts results to those arXiv categories."""
+    words = query.split()
+    q = " AND ".join(f"all:{w}" for w in words) if all_terms else f"all:{query}"
+    if categories:
+        q = f"({q}) AND ({' OR '.join(f'cat:{c}' for c in categories)})"
     c = _client(client)
-    _throttle()
-    resp = c.get(
+    resp = _get(
+        c,
         API_URL,
-        params={"search_query": f"all:{query}", "max_results": max_results, "sortBy": "relevance"},
+        params={"search_query": q, "max_results": max_results, "sortBy": "relevance"},
     )
-    resp.raise_for_status()
     return parse_feed(resp.text)
 
 
@@ -147,9 +175,7 @@ def download_pdf(versioned_id: str, dest_dir: Path, client: httpx.Client | None 
     if path.exists() and path.stat().st_size > 0:
         return path
     c = _client(client)
-    _throttle()
-    resp = c.get(PDF_URL.format(id=versioned_id))
-    resp.raise_for_status()
+    resp = _get(c, PDF_URL.format(id=versioned_id))
     if not resp.content.startswith(b"%PDF"):
         raise ArxivError(f"{versioned_id}: response is not a PDF")
     tmp = path.with_suffix(".part")

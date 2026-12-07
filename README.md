@@ -12,12 +12,12 @@
 | --- | --- | --- |
 | 1 | 骨架：LLM provider 介面（OpenAI / Anthropic / Ollama / Fake）、FastAPI 串流、docker compose、CI | 完成（PR #3） |
 | 2 | RAG：arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索（BM25 + dense，RRF）、cross-encoder rerank、引用到論文與頁碼、兩層拒答、SSE 問答 | 完成（PR #4） |
-| 3 | 評測：25 篇鎖定版本的論文、97 題（含 15 題無解題）、檢索指標與信賴區間、拒答門檻校準、回答品質（規則 + LLM judge）、OpenAI 相容 provider（Groq 免費額度） | 本 PR |
-| 4 | embedding 微調（Colab） | 未開始 |
+| 3 | 評測：25 篇鎖定版本的論文、97 題（含 15 題無解題）、檢索指標與信賴區間、拒答門檻校準、回答品質（規則 + LLM judge）、OpenAI 相容 provider（Groq 免費額度） | 完成（PR #5） |
+| 4 | embedding 微調：依論文切分 train/val/test、Qwen2.5-1.5B 產生合成問題與過濾、hard negative、MNRL 訓練、用同一份評測程式比較（Colab notebook） | 本 PR；Colab 結果未測 |
 | 5 | 多步驟 Agent | 未開始 |
 | 6 | 介面、README 產品頁、面試筆記 | 未開始 |
 
-評測數字見下方[評測](#評測)，每個數字都連到產生它的結果檔。微調的數字還**未測**。
+評測數字見下方[評測](#評測)，每個數字都連到產生它的結果檔。微調的數字還**未測**（等 Colab 結果檔）。
 
 ## Quick start
 
@@ -164,6 +164,34 @@ LLM_MAX_TOKENS=2000
 ```
 
 judge 預設是 `qwen/qwen3.8-27b`（`--judge-model` 可改），刻意和生成模型不同家族。免費額度限制 judge 每分鐘只能輸出 1000 token，所以 judge 關閉推理（`--judge-effort none`）、輸出上限 900 token（[D22](docs/decisions.md)）。
+
+## Embedding 微調
+
+在 Colab T4 上微調 `BAAI/bge-small-en-v1.5`，再用和[評測](#評測)**同一份檢索評測程式**、同樣 25 篇論文與 97 題比較。notebook：[notebooks/finetune_bge_small.ipynb](notebooks/finetune_bge_small.ipynb)（不需要 LLM API key）。
+
+| 設定 | Recall@1 | Recall@5 | Recall@10 | MRR@10 |
+| --- | --- | --- | --- | --- |
+| 原始 bge-small（dense） | 未測 | 未測 | 未測 | 未測 |
+| 微調後（dense） | 未測 | 未測 | 未測 | 未測 |
+| 微調後 + hybrid + reranker | 未測 | 未測 | 未測 | 未測 |
+
+數字只會來自 Colab 跑出的 `results/finetune/*/metrics.json`；還沒跑之前一律是「未測」。
+
+流程（每一步的理由見 [D26–D32](docs/decisions.md)）：
+1. **依論文切分**（`paperrag ft split`）：test 就是 25 篇評測論文；train 120 篇、val 15 篇另外從 arXiv 搜尋（cs.CL / cs.IR、2019 年後、排除 survey）。清單鎖在 [`evals/finetune_split.yaml`](evals/finetune_split.yaml)，CI 檢查三組沒有交集。
+2. **合成問題**（`ft data`）：每篇取 20 個段落，用 Qwen2.5-1.5B-Instruct（greedy）各產生一個問題，再過濾掉指涉段落、抄原文、引用編號、和評測題太像（Jaccard ≥ 0.5）的問題。
+3. **hard negative**：用原始模型在其他論文的段落中找最像的一個，但分數要低於正例的 95%，避免把其實也正確的段落當成負例。
+4. **訓練**（`ft train`）：MultipleNegativesRankingLoss、batch 64、3 epoch，依 val 的 MRR@10 選最佳 epoch；如果微調反而變差，程式會直接說。
+5. **評測**（`ft evaluate --memory`）：用嵌入式 Qdrant，不需要 Docker。本機用原始模型驗證過，嵌入式後端和 Qdrant 伺服器跑出的指標完全相同。
+
+```bash
+uv sync --extra finetune
+uv run paperrag ft split
+uv run paperrag ft data --generator local      # 或 --generator llm：用 .env 設定的 LLM
+uv run paperrag ft train
+uv run paperrag ft evaluate --model base --label base --memory
+uv run paperrag ft evaluate --model data/finetune/run/model --label finetuned --memory
+```
 
 ## 開發
 

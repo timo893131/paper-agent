@@ -32,10 +32,10 @@ def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
-def new_run(kind: str, root: Path = Path("results")) -> tuple[str, Path]:
+def new_run(kind: str, root: Path = Path("results"), label: str = "") -> tuple[str, Path]:
     sha, dirty = git_sha()
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
-    run_id = f"{stamp}-{sha}{'-dirty' if dirty else ''}"
+    run_id = f"{stamp}-{sha}{'-dirty' if dirty else ''}{'-' + label if label else ''}"
     out = root / kind / run_id
     out.mkdir(parents=True, exist_ok=True)
     return run_id, out

@@ -18,6 +18,33 @@ def feed(*entries):
 @pytest.fixture(autouse=True)
 def no_throttle(monkeypatch):
     monkeypatch.setattr(arxiv, "_MIN_INTERVAL_S", 0.0)
+    monkeypatch.setattr(arxiv, "_BACKOFF_S", 0.0)
+
+
+def test_rate_limits_are_retried_with_backoff():
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        if len(calls) < 3:
+            return httpx.Response(429 if len(calls) == 1 else 503, headers={"retry-after": "0"})
+        return httpx.Response(200, text=feed(("http://arxiv.org/abs/2005.11401v4", "RAG")))
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    assert arxiv.search("rag", client=client)[0].arxiv_id == "2005.11401"
+    assert len(calls) == 3
+
+
+def test_client_errors_are_not_retried():
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(400)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        arxiv.search("rag", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize(

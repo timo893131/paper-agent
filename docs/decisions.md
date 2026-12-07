@@ -147,3 +147,40 @@
 ### D25. 引用格式要容忍模型的變體
 - 規定的格式是 `[S1]`，但 gpt-oss 實際會寫 `【S1】`、`【S2†L10-L15】`、`[​S2]`、`(S1)`。與其在 prompt 裡加更多規則（不保證有效，也會因模型而異），不如在解析時正規化；測試涵蓋每一種實際看過的寫法。
 - 誤判風險：`(S1)` 這種括號寫法理論上可能是內文。但來源標籤 `S` 加數字只會出現在我們給的 prompt 裡，所以風險很低。
+
+## 階段 4：微調
+
+### D26. 依論文切分，test 就是評測語料
+- 同一篇論文的段落不能同時出現在訓練與評測，否則模型可能只是記住了那篇論文的用詞。所以切分單位是論文：test = 評測用的 25 篇，train 120 篇、val 15 篇另外從 arXiv 搜尋。
+- 搜尋用 20 個主題查詢（RAG、dense retrieval、rerank 等），要求所有詞都出現、限定 cs.CL / cs.IR、2019 年後，並排除標題含 survey / review 的論文。第一版只用關鍵字搜尋，混進了重力波等無關論文，才加上這些條件。
+- 選出的清單（含版本號）鎖在 `evals/finetune_split.yaml`，重跑不會換論文。`paperrag ft split` 檢查三組沒有交集，CI 也跑這項檢查。
+
+### D27. 合成問題用 Colab 上的開源模型，不需要 key
+- 使用者要求免費方案，Colab T4 跑得動 Qwen2.5-1.5B-Instruct（fp16 約 3 GB），所以預設用它產生問題，不需要任何 API key；`--generator llm` 可改用任何已設定的 LLM provider。
+- greedy decoding，同一個 commit 重跑產生相同的問題（在同一種硬體上）。
+- 取捨：1.5B 模型的問題品質可能不如大型模型。所以加上 D28 的過濾，並把每個原始輸出存在 `raw_queries_*.jsonl`，可以抽查。
+
+### D28. 過濾合成問題
+- 丟掉：空白或長度不在 5–40 字、指涉段落本身（「this passage」）、含引用編號（`[7]`）、連續 8 個字照抄段落、與評測題 Jaccard ≥ 0.5、重複。
+- 和評測題比對是為了避免評測洩漏：即使論文不同，問題模板太像也會讓評測偏樂觀。
+- 每一類被丟掉的數量寫在 `data_stats.json`，結果可以檢查過濾是否太嚴或太鬆。
+
+### D29. hard negative 用 NV-Retriever 的 TopK-PercPos
+- 每個 (問題, 段落) 配一個 hard negative：原始模型在**其他論文**的段落中排名最高、但相似度低於正例 95% 的段落。
+- 只取其他論文，是因為同一篇論文的其他段落常常也能回答問題；95% 門檻則排除和正例幾乎一樣像的段落，因為它們很可能是沒標到的正例（false negative）。這是 NV-Retriever（Moreira et al., 2024）比較多種方法後效果最好的設定。
+- 搜尋範圍是所有 train 段落，不只前 30 名；只取前 30 名時有些問題找不到合格的負例。
+
+### D30. 訓練：MNRL，依 val 選 epoch
+- MultipleNegativesRankingLoss 搭配 hard negative，同 batch 其他段落也當負例。用 `NO_DUPLICATES` batch sampler，避免同一段落在同一 batch 出現兩次而變成錯誤的負例。
+- 每個 epoch 在 val（15 篇論文的所有段落）上算 MRR@10，保留最佳的 checkpoint；訓練前先算一次原始模型的 val 分數。微調後沒有比較好時，`ft train` 會印出「NOT improved」，結果照實回報，不換設定重跑到好看為止。
+- 超參數（lr 2e-5、batch 64、3 epoch、warmup 10%）是 sentence-transformers 文件的常用值，沒有在 test 上調。
+
+### D31. 評測用嵌入式 Qdrant，並驗證和伺服器結果相同
+- Colab 跑 Docker 不方便，所以 `ft evaluate --memory` 用 `QdrantClient(":memory:")` 與記憶體內的 catalog。
+- 換後端可能讓數字不能比較，所以本機用原始 bge-small 跑一次，四種檢索方式的 Recall@1、MRR@10、nDCG@10 都和階段 3 伺服器版結果完全相同，才採用。
+- 原始模型與微調模型都在 Colab 上重跑，比較的兩邊用同一個後端與同一份程式。
+
+### D32. 回傳的 zip 不含權重，推到 HF 要先問
+- `ft bundle` 只打包結果檔、訓練 log、資料統計和問題（段落只存 id，不含論文全文）。模型權重 130 MB，放進 repo 不合適；要公開的話推到使用者的 Hugging Face，notebook 預設不推。
+- arXiv 下載 135 篇論文時會遇到 429/503，所以所有 arXiv 請求都會重試（最多 5 次，指數退避，遵守 `Retry-After`，上限 300 秒）。
+

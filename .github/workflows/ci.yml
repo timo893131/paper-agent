@@ -20,6 +20,8 @@ jobs:
       # Structure of the eval set (ids, types, evidence, corpus membership); the checks that
       # need the PDFs (quote found on the stated page, absent terms absent) run with the eval.
       - run: uv run --frozen paperrag eval validate --offline
+      # Fine-tuning papers must stay disjoint from the evaluation (test) papers.
+      - run: uv run --frozen paperrag ft split
 
   test:
     runs-on: ubuntu-latest
