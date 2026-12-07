@@ -154,9 +154,9 @@ def render_trace(t: dict) -> None:
     cols[2].metric("LLM calls", totals.get("llm_calls", 0))
     cols[3].metric("Tool calls", totals.get("tool_calls", 0))
     cols[4].metric(
-        "Tokens in / out",
-        f"{fmt_k(totals.get('input_tokens', 0))} / {fmt_k(totals.get('output_tokens', 0))}",
-        help=f"{totals.get('input_tokens', 0):,} / {totals.get('output_tokens', 0):,}",
+        "Tokens in",
+        fmt_k(totals.get("input_tokens", 0)),
+        help=f"in {totals.get('input_tokens', 0):,} / out {totals.get('output_tokens', 0):,}",
     )
     cost = totals.get("cost_usd")
     cols[5].metric(

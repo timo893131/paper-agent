@@ -66,3 +66,14 @@ def test_traces_page_renders_an_evaluation_trace():
     at.run()
     assert not at.exception, at.exception
     assert any(trace["question"] in m.value for m in at.markdown)
+
+
+def test_traces_page_opens_a_trace_from_the_url():
+    run = "20261207-071957-5630294-agent"
+    trace = browse.eval_traces(RESULTS / "answer" / run)[-1]
+    at = AppTest.from_file(str(ROOT / "ui" / "views" / "traces.py"), default_timeout=30)
+    at.query_params["run"] = trace["run_id"]
+    at.query_params["eval"] = run
+    at.run()
+    assert not at.exception, at.exception
+    assert any(trace["question"] in m.value for m in at.markdown)

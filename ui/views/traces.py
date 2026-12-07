@@ -9,6 +9,8 @@ from paperrag.eval import browse
 
 st.header("Traces")
 target = st.session_state.pop("trace_target", None)
+if target is None and "run" in st.query_params:  # shareable link: ?run=<id>[&eval=<run>]
+    target = {"run_id": st.query_params["run"], "eval_run": st.query_params.get("eval")}
 
 LIVE, EVAL = "Query log (API)", "Evaluation runs"
 sources = [LIVE, EVAL] if api_ok() else [EVAL]
@@ -61,9 +63,9 @@ if src == LIVE:
         c[1].metric("Answered p50", fmt_ms(s["answered_latency_ms_p50"]))
         c[2].metric("Answered p95", fmt_ms(s["answered_latency_ms_p95"]))
         c[3].metric(
-            "Tokens in / out",
-            f"{fmt_k(s['input_tokens'])} / {fmt_k(s['output_tokens'])}",
-            help=f"{s['input_tokens']:,} / {s['output_tokens']:,}",
+            "Tokens in",
+            fmt_k(s["input_tokens"]),
+            help=f"in {s['input_tokens']:,} / out {s['output_tokens']:,}",
         )
         c[4].metric(
             "Cost (USD)",

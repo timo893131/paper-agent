@@ -57,11 +57,17 @@ flowchart LR
 | **Evaluation** | 檢索、回答品質、Agent 對一般 RAG、微調的結果表，每張表標示來源檔；不需要 API 也能看 |
 
 <table>
-<tr><td><img src="docs/screenshots/agent.png" alt="Agent 頁"></td><td><img src="docs/screenshots/traces.png" alt="Traces 頁"></td></tr>
-<tr><td><img src="docs/screenshots/evaluation-agent.png" alt="Evaluation：Agent 對一般 RAG"></td><td><img src="docs/screenshots/evaluation-retrieval.png" alt="Evaluation：檢索"></td></tr>
+<tr>
+<td><img src="docs/screenshots/traces.png" alt="Traces：一次 Agent 執行的每一步"><br>Traces：評測中一次 Agent 執行（q080）的每一步、延遲占比、引用</td>
+<td><img src="docs/screenshots/traces-log.png" alt="Traces：query log"><br>Traces：query log 的統計，包含被限流的次數</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/evaluation-agent.png" alt="Evaluation：Agent 對一般 RAG"><br>Evaluation：Agent 對一般 RAG 的逐題比較</td>
+<td><img src="docs/screenshots/evaluation-retrieval.png" alt="Evaluation：檢索"><br>Evaluation：檢索指標與信賴區間</td>
+</tr>
 </table>
 
-截圖是本機實際執行的畫面（設定與時間見 [docs/screenshots/README.md](docs/screenshots/README.md)），畫面中的單次回答不是評測結果。
+截圖是實際執行的畫面，畫面中的單次回答不是評測結果。哪張用了哪個模型、Agent 頁為什麼是一次拒答（[agent.png](docs/screenshots/agent.png)），見 [docs/screenshots/README.md](docs/screenshots/README.md)。
 
 ## Quick start
 
