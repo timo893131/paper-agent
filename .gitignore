@@ -31,3 +31,6 @@ env/
 
 # Logs
 *.log
+
+# kgrun local state (last pushed commits, rendered notebooks)
+.kgrun/
