@@ -44,4 +44,6 @@ nav = st.navigation(
         ],
     }
 )
+if st.session_state.pop("goto_traces", False):
+    st.switch_page("views/traces.py")
 nav.run()

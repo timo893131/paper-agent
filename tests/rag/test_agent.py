@@ -167,6 +167,11 @@ def test_scope_limits_search_and_ingest(rag):
         tools.call("ingest_paper", {"arxiv_id": "1111.00001"})
 
 
+def test_searching_a_paper_that_is_not_indexed_says_so(rag):
+    with pytest.raises(ValueError, match=r"not indexed: \['2004.08909'\].*list_papers"):
+        Toolbox(rag).call("search_papers", {"query": "q", "arxiv_ids": ["2004.08909"]})
+
+
 def test_ingest_can_be_disabled_and_is_limited(rag, monkeypatch):
     assert "ingest_paper" not in [s.name for s in Toolbox(rag, allow_ingest=False).specs()]
     with pytest.raises(ValueError, match="unknown tool"):

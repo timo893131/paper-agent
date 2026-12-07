@@ -3,7 +3,7 @@ evaluation runs, step by step."""
 
 import httpx
 import streamlit as st
-from common import RESULTS_DIR, api, api_ok, fmt_cost, fmt_ms, render_trace, source
+from common import RESULTS_DIR, api, api_ok, fmt_k, fmt_ms, render_trace, source
 
 from paperrag.eval import browse
 
@@ -55,13 +55,21 @@ if src == LIVE:
         st.markdown(f"**{kind}** (last {s['runs']} runs)")
         c = st.columns(6)
         c[0].metric(
-            "Answered / refused / error",
+            "OK / refused / error",
             " / ".join(str(s["status"].get(k, 0)) for k in ("answered", "refused", "error")),
         )
         c[1].metric("Answered p50", fmt_ms(s["answered_latency_ms_p50"]))
         c[2].metric("Answered p95", fmt_ms(s["answered_latency_ms_p95"]))
-        c[3].metric("Tokens in / out", f"{s['input_tokens']:,} / {s['output_tokens']:,}")
-        c[4].metric("Cost", fmt_cost(s["cost_usd"]))
+        c[3].metric(
+            "Tokens in / out",
+            f"{fmt_k(s['input_tokens'])} / {fmt_k(s['output_tokens'])}",
+            help=f"{s['input_tokens']:,} / {s['output_tokens']:,}",
+        )
+        c[4].metric(
+            "Cost (USD)",
+            "–" if s["cost_usd"] is None else f"{s['cost_usd']:.4f}",
+            help="– = at least one call used a model without a price (never estimated)",
+        )
         c[5].metric(
             "Rate-limited runs",
             f"{s['runs_rate_limited']} of {s['runs_with_http_stats']}",

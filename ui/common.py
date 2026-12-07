@@ -59,6 +59,13 @@ def fmt_ms(ms) -> str:
     return f"{ms / 1000:.1f} s" if ms >= 10_000 else f"{ms:.0f} ms"
 
 
+def fmt_k(n) -> str:
+    """Compact token counts for metric tiles: 31,343 -> 31.3k."""
+    if n is None:
+        return "–"
+    return f"{n / 1000:.1f}k" if n >= 10_000 else f"{n:,}"
+
+
 def fmt_ci(cell) -> str:
     """(value, [lo, hi], n) -> '0.531 (0.45–0.61, n=82)'; None -> '未測'."""
     if cell is None:
@@ -94,11 +101,20 @@ def render_answer(answer: str, citations: list[dict], invalid: list | None = Non
                 st.caption(f"chunk {c['chunk_id']} · reranker score {c['score']}")
 
 
+def _goto_trace(run_id: str, eval_run: str | None) -> None:
+    st.session_state["trace_target"] = {"run_id": run_id, "eval_run": eval_run}
+    st.session_state["goto_traces"] = True
+
+
 def open_trace(run_id: str, eval_run: str | None = None) -> None:
-    """Button that opens a run on the Traces page."""
-    if st.button(f"Open trace {run_id}", key=f"open-{run_id}"):
-        st.session_state["trace_target"] = {"run_id": run_id, "eval_run": eval_run}
-        st.switch_page("views/traces.py")
+    """Button that opens a run on the Traces page. A callback, because the click reruns the
+    page and the result the button sits under (a streamed answer) is not drawn again."""
+    st.button(
+        f"Open trace {run_id}",
+        key=f"open-{run_id}",
+        on_click=_goto_trace,
+        args=(run_id, eval_run),
+    )
 
 
 def step_summary(s: dict) -> str:
@@ -138,9 +154,16 @@ def render_trace(t: dict) -> None:
     cols[2].metric("LLM calls", totals.get("llm_calls", 0))
     cols[3].metric("Tool calls", totals.get("tool_calls", 0))
     cols[4].metric(
-        "Tokens in / out", f"{totals.get('input_tokens', 0):,} / {totals.get('output_tokens', 0):,}"
+        "Tokens in / out",
+        f"{fmt_k(totals.get('input_tokens', 0))} / {fmt_k(totals.get('output_tokens', 0))}",
+        help=f"{totals.get('input_tokens', 0):,} / {totals.get('output_tokens', 0):,}",
     )
-    cols[5].metric("Cost", fmt_cost(totals.get("cost_usd")))
+    cost = totals.get("cost_usd")
+    cols[5].metric(
+        "Cost (USD)",
+        "–" if cost is None else f"{cost:.4f}",
+        help="– = a model without a price in pricing.yaml (never estimated)",
+    )
     if totals.get("http_attempts") is not None:
         st.caption(
             f"HTTP attempts {totals['http_attempts']} · rate-limited responses "
@@ -169,6 +192,7 @@ def render_trace(t: dict) -> None:
             for s in steps
         ],
         hide_index=True,
+        height=36 * (len(steps) + 1) + 3,  # every step, no inner scrollbar
         column_config={
             "latency": st.column_config.NumberColumn("latency (ms)", format="%.0f"),
             "share": st.column_config.ProgressColumn("share of time", min_value=0, max_value=1),

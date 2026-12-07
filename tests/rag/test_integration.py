@@ -4,6 +4,7 @@
 import os
 import uuid
 
+import psycopg
 import pytest
 from qdrant_client import QdrantClient
 
@@ -82,3 +83,5 @@ def test_postgres_query_log_roundtrip():
     row = next(r for r in store.list(limit=500, kind="ask") if r["run_id"] == run_id)
     assert row["input_tokens"] == 7 and row["status"] == "answered"
     assert row["started_at"].startswith("2026-12-07")
+    with psycopg.connect(DSN) as conn:  # do not leave a test row in a developer's query log
+        conn.execute("DELETE FROM query_log WHERE run_id = %s", (run_id,))
