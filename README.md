@@ -13,8 +13,8 @@
 | 1 | 骨架：LLM provider 介面（OpenAI / Anthropic / Ollama / Fake）、FastAPI 串流、docker compose、CI | 完成（PR #3） |
 | 2 | RAG：arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索（BM25 + dense，RRF）、cross-encoder rerank、引用到論文與頁碼、兩層拒答、SSE 問答 | 完成（PR #4） |
 | 3 | 評測：25 篇鎖定版本的論文、97 題（含 15 題無解題）、檢索指標與信賴區間、拒答門檻校準、回答品質（規則 + LLM judge）、OpenAI 相容 provider（Groq 免費額度） | 完成（PR #5） |
-| 4 | embedding 微調：依論文切分 train/val/test、Qwen2.5-1.5B 產生合成問題與過濾、hard negative、MNRL 訓練、用同一份評測程式比較（Colab notebook） | 本 PR |
-| 5 | 多步驟 Agent | 未開始 |
+| 4 | embedding 微調：依論文切分 train/val/test、Qwen2.5-1.5B 產生合成問題與過濾、hard negative、MNRL 訓練、用同一份評測程式比較（Colab notebook） | 完成（PR #6、#7） |
+| 5 | 多步驟 Agent：tool calling、預算上限、每一步存成 trace、SSE、用同一套評分比較一般 RAG | 本 PR |
 | 6 | 介面、README 產品頁、面試筆記 | 未開始 |
 
 評測數字見下方[評測](#評測)，每個數字都連到產生它的結果檔。微調結果見 [Embedding 微調](#embedding-微調)。
@@ -213,6 +213,42 @@ uv run paperrag ft train
 uv run paperrag ft evaluate --model base --label base --memory
 uv run paperrag ft evaluate --model data/finetune/run/model --label finetuned --memory
 ```
+
+## 多步驟 Agent
+
+一般 RAG 一次檢索 8 段就作答，跨篇比較題很難同時找到每篇論文的證據（[回答品質](#回答品質)）。Agent 讓模型自己決定下一步：先查索引裡有哪些論文，再逐篇搜尋，證據夠了才作答。
+
+```bash
+uv run paperrag agent "How do RAG, REALM and GraphRAG differ in the size of the text chunks they index?"
+```
+
+每一步（模型要呼叫的工具、工具結果、延遲）會即時印出，最後印出答案、引用與 trace 檔路徑。
+
+- **工具**：`list_papers`、`search_papers`（混合檢索 + rerank，可限定論文）、`search_arxiv`、`ingest_paper`（下載並建索引，每次最多 3 篇，可關閉）。
+- **預算**：模型呼叫 8 次、工具呼叫 16 次、整次 60k token。用完時最後一次呼叫不提供工具，所以一定以「有引用的答案」或「拒答」結束。
+- **引用**：搜到的段落整次執行統一編號 S1、S2……，最終答案用和一般 RAG 相同的引用檢查。
+- **trace**：每次模型呼叫與工具呼叫的輸入、輸出、延遲、token、成本都存下來；`POST /v1/agent/runs` 以 SSE 即時送出每一步，`GET /v1/agent/runs/{id}` 讀回完整 trace。
+- 設計理由見 [D35–D39](docs/decisions.md)；測試用腳本化的假模型，不需要網路。
+
+### 比較題：Agent 對一般 RAG
+
+同一個生成模型（Groq `openai/gpt-oss-120b`）、同一個 judge、同一套評分。prompt 只依 dev 題調整（[D39](docs/decisions.md)），以下是 prompt 定案後才第一次跑的 **test 5 題**。來源：Agent [`results/answer/20261207-071957-5630294-agent/per_question.jsonl`](results/answer/20261207-071957-5630294-agent/per_question.jsonl)（每題的 trace 在 `traces/`），一般 RAG [`results/answer/20261206-152257-0d2eccb/per_question.jsonl`](results/answer/20261206-152257-0d2eccb/per_question.jsonl)。
+
+| 題目 | 一般 RAG（階段 3） | Agent | Agent 生成 token（輸入／輸出） | Agent 延遲 |
+| --- | --- | --- | --- | --- |
+| q074 | 拒答 | 部分正確 | 19,133／442 | 77 s |
+| q076 | 部分正確 | 拒答 | 4,728／128 | 33 s |
+| q078 | 拒答 | **正確** | 9,784／484 | 59 s |
+| q080 | 部分正確 | **正確** | 11,376／479 | 30 s |
+| q082 | 拒答 | 部分正確 | 11,398／413 | 89 s |
+
+- **正確 0 → 2 題，拒答 3 → 1 題**。有回答的題目中，gold 證據被引用涵蓋的比例 0.583，忠實度 0.929（[`metrics.json`](results/answer/20261207-071957-5630294-agent/metrics.json)）。
+- **不是每題都變好**：q076 一般 RAG 答出部分，Agent 搜了兩次後判斷證據不足而拒答。
+- **只有 5 題**，信賴區間很寬（`metrics.json` 中正確率的 95% 區間是 0 到 1），只能說方向一致，不能說顯著。
+- **代價**：Agent 每題平均約 11k 輸入 token、3–5 次模型呼叫（見各題 trace 的 totals），延遲 30–89 秒；一般 RAG 在這 5 題每次呼叫約 2–3k 輸入 token，延遲 2–23 秒。跨篇比較才值得用 Agent，單篇問題用一般 RAG 就好。
+- **dev 5 題**（[`results/answer/20261207-071020-4138062-agent`](results/answer/20261207-071020-4138062-agent/per_question.jsonl)，調 prompt 用，不算成績）：2 題正確、2 題部分正確；q081 兩次都碰到 Groq 每日 token 上限而未完成，標為**未測**。一般 RAG 在這 5 題是 1 題正確。
+- **Agent 在單篇題與無解題上的表現未測**：免費額度每天 20 萬 token，Agent 一題約 1–2 萬，97 題要跑好幾天。
+- **judge 會誤判**：dev 題 q077 中，judge 把「ColBERT 快 170 倍」判為沒有根據，但被引用的段落確實寫了 170。judge 的判定尚未經人工校驗。
 
 ## 開發
 

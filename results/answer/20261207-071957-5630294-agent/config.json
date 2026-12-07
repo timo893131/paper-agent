@@ -51,6 +51,17 @@
         "max_tokens": 900
       },
       "actions": []
+    },
+    {
+      "git_commit": "eaa4a15",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-07T11:25:56+00:00",
+      "judge": {
+        "model": "qwen/qwen3.8-27b",
+        "effort": "none",
+        "max_tokens": 900
+      },
+      "actions": []
     }
   ]
 }
