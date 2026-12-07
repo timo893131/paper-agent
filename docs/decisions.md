@@ -252,3 +252,13 @@
 
 ### D43. 截圖用真實執行，不做假資料
 - README 的截圖是本機用 docker compose 的 Postgres 與 Qdrant、索引評測用的 25 篇論文、Groq `openai/gpt-oss-120b` 實際跑出來的畫面，截圖時間與設定記在 `docs/screenshots/README.md`。截圖中的回答與延遲只是單次執行的例子，不是評測結果。
+
+### D44. Agent 只跟模型提起這次執行真的有的工具
+- **發現**：截圖用的實際執行中（gpt-oss-20b，關閉 ingest），模型把 DPR 的 arXiv id 記錯成 2004.08909：
+  - 工具原本對沒有索引的 id 靜靜地回傳 0 筆，模型就換說法連搜三次，把預算用完。
+  - 改成回錯誤之後，錯誤訊息和 system prompt 都提到 `ingest_paper`，但這次執行沒有提供這個工具。模型照樣嘗試呼叫，兩次都被 Groq 以 400 拒絕。
+  - 兩次執行的 trace 都在本機的 query log；截圖見 `docs/screenshots/`。
+- **決定**：
+  - `search_papers` 遇到沒有索引的 id 時直接回錯誤，指出是哪些 id，並提示用 `list_papers` 查。
+  - 錯誤訊息與 system prompt 只提這次執行有提供的工具。關閉 ingest 時，prompt 改說「這次執行不能加入論文」。
+- **對既有結果的影響**：階段 5 的 Agent 評測是在關閉 ingest 的情況下跑的，當時的 prompt 仍提到 `ingest_paper`。這次修改會改變評測時的 prompt，但**沒有重跑評測，影響未測**。README 的 Agent 結果仍是舊 prompt 的結果。

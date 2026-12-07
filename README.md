@@ -293,6 +293,7 @@ uv run paperrag agent "How do RAG, REALM and GraphRAG differ in the size of the 
 - **代價**：Agent 每題平均約 11k 輸入 token、3–5 次模型呼叫（見各題 trace 的 totals），延遲 30–89 秒；一般 RAG 在這 5 題每次呼叫約 2–3k 輸入 token，延遲 2–23 秒。跨篇比較才值得用 Agent，單篇問題用一般 RAG 就好。
 - **dev 5 題**（[`results/answer/20261207-071020-4138062-agent`](results/answer/20261207-071020-4138062-agent/per_question.jsonl)，調 prompt 用，不算成績）：2 題正確、2 題部分正確；q081 兩次都碰到 Groq 每日 token 上限而未完成，標為**未測**。一般 RAG 在這 5 題是 1 題正確。
 - **Agent 在單篇題與無解題上的表現未測**：免費額度每天 20 萬 token，Agent 一題約 1–2 萬，97 題要跑好幾天。
+- **之後改過的地方**：階段 6 讓 Agent 只跟模型提起這次執行有提供的工具，並在搜尋沒有索引的論文 id 時回錯誤（[D44](docs/decisions.md)）。上面的結果是修改前的 prompt 跑出來的，修改後**未重測**。
 - **judge 會誤判**：dev 題 q077 中，judge 把「ColBERT 快 170 倍」判為沒有根據，但被引用的段落確實寫了 170。judge 的判定尚未經人工校驗。
 
 ## 可觀測性
@@ -328,7 +329,7 @@ uv run pytest
 
 ## 文件
 
-- [docs/decisions.md](docs/decisions.md)：每個設計決策、理由與出處（D1–D43）。
+- [docs/decisions.md](docs/decisions.md)：每個設計決策、理由與出處（D1–D44）。
 - [docs/interview-notes.md](docs/interview-notes.md)：面試筆記：架構白板版、重要數字與來源、常見追問、限制。
 - [docs/PLAN.md](docs/PLAN.md)：原始計畫。
 - [docs/eval-review.md](docs/eval-review.md)：評測題的自動檢查與人工抽查方法。

@@ -168,8 +168,12 @@ def test_scope_limits_search_and_ingest(rag):
 
 
 def test_searching_a_paper_that_is_not_indexed_says_so(rag):
-    with pytest.raises(ValueError, match=r"not indexed: \['2004.08909'\].*list_papers"):
-        Toolbox(rag).call("search_papers", {"query": "q", "arxiv_ids": ["2004.08909"]})
+    args = {"query": "q", "arxiv_ids": ["2004.08909"]}
+    with pytest.raises(ValueError, match=r"not indexed: \['2004.08909'\].*ingest_paper"):
+        Toolbox(rag).call("search_papers", args)
+    with pytest.raises(ValueError) as info:  # never point to a tool the run does not offer
+        Toolbox(rag, allow_ingest=False).call("search_papers", args)
+    assert "list_papers" in str(info.value) and "ingest_paper" not in str(info.value)
 
 
 def test_ingest_can_be_disabled_and_is_limited(rag, monkeypatch):
@@ -267,3 +271,11 @@ def test_a_failed_model_call_is_retried_once(rag):
     assert [s.error is not None for s in trace.steps] == [True, False]
     _, trace = run(agent(rag, [bad, bad]))
     assert trace.status == "error" and len(trace.steps) == 2
+
+
+def test_the_prompt_names_ingest_paper_only_when_it_is_offered():
+    from paperrag.agent.loop import system_prompt
+
+    assert "ingest_paper" in system_prompt(True)
+    off = system_prompt(False)
+    assert "ingest_paper" not in off and "cannot be added" in off and "{" not in off

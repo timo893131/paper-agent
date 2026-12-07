@@ -176,10 +176,11 @@ class Toolbox:
             # arXiv ids then searches in vain); say so, so it can look the id up
             unknown = [i for i in ids if self.rag.catalog.get(i) is None]
             if unknown:
-                raise ToolError(
-                    f"not indexed: {unknown}. Use list_papers to find the right ids, "
-                    "or ingest_paper if the paper is missing."
-                )
+                # name only tools this run offers: a model told about a tool it does not
+                # have tries to call it anyway (seen with gpt-oss-20b)
+                hint = "Use list_papers to find the right ids"
+                hint += ", or ingest_paper if the paper is missing." if self.allow_ingest else "."
+                raise ToolError(f"not indexed: {unknown}. {hint}")
         k = _int(args, "k", self.search_k, 1, 10)
         res = self.retriever.retrieve(query, k=k, mode="hybrid", rerank=True, arxiv_ids=ids)
         min_score = self.rag.min_score
