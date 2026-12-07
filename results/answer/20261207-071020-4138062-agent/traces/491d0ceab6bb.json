@@ -1,0 +1,457 @@
+{
+ "run_id": "491d0ceab6bb",
+ "question": "How do Ragas and ARES differ in their need for human annotations?",
+ "started_at": "2026-12-07T07:11:50+00:00",
+ "provider": "openai_compatible",
+ "model": "openai/gpt-oss-120b",
+ "config": {
+  "max_steps": 8,
+  "max_tool_calls": 16,
+  "max_total_tokens": 60000,
+  "max_tokens": null,
+  "allow_ingest": false,
+  "max_ingest": 3,
+  "search_k": 6,
+  "scope": null
+ },
+ "steps": [
+  {
+   "index": 1,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 4672.6,
+   "input": {
+    "messages": 2,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "list_papers",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 606,
+    "output_tokens": 26,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 2,
+   "kind": "tool",
+   "name": "list_papers",
+   "latency_ms": 9.9,
+   "input": {},
+   "output": {
+    "papers": [
+     {
+      "arxiv_id": "1901.04085",
+      "title": "Passage Re-ranking with BERT",
+      "published": "2019-01-13"
+     },
+     {
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "published": "2019-08-27"
+     },
+     {
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "published": "2020-02-10"
+     },
+     {
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "published": "2020-04-10"
+     },
+     {
+      "arxiv_id": "2004.12832",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "published": "2020-04-27"
+     },
+     {
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "published": "2020-05-22"
+     },
+     {
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "published": "2020-07-02"
+     },
+     {
+      "arxiv_id": "2104.08663",
+      "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "published": "2021-04-17"
+     },
+     {
+      "arxiv_id": "2112.04426",
+      "title": "Improving language models by retrieving from trillions of tokens",
+      "published": "2021-12-08"
+     },
+     {
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "published": "2021-12-16"
+     },
+     {
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "published": "2022-08-05"
+     },
+     {
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "published": "2022-10-06"
+     },
+     {
+      "arxiv_id": "2210.07316",
+      "title": "MTEB: Massive Text Embedding Benchmark",
+      "published": "2022-10-13"
+     },
+     {
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "published": "2022-12-07"
+     },
+     {
+      "arxiv_id": "2212.10496",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "published": "2022-12-20"
+     },
+     {
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "published": "2023-02-09"
+     },
+     {
+      "arxiv_id": "2305.14251",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "published": "2023-05-23"
+     },
+     {
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "published": "2023-06-09"
+     },
+     {
+      "arxiv_id": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "published": "2023-07-06"
+     },
+     {
+      "arxiv_id": "2309.07597",
+      "title": "C-Pack: Packed Resources For General Chinese Embeddings",
+      "published": "2023-09-14"
+     },
+     {
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "published": "2023-09-26"
+     },
+     {
+      "arxiv_id": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "published": "2023-10-17"
+     },
+     {
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "published": "2023-11-16"
+     },
+     {
+      "arxiv_id": "2401.15884",
+      "title": "Corrective Retrieval Augmented Generation",
+      "published": "2024-01-29"
+     },
+     {
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "published": "2024-04-24"
+     }
+    ],
+    "count": 25
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 3,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 13509.4,
+   "input": {
+    "messages": 4,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2309.15217"
+       ],
+       "k": 5,
+       "query": "human annotations"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 1650,
+    "output_tokens": 65,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 4,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 730.9,
+   "input": {
+    "arxiv_ids": [
+     "2309.15217"
+    ],
+    "k": 5,
+    "query": "human annotations"
+   },
+   "output": {
+    "query": "human annotations",
+    "passages": [
+     {
+      "label": "S1",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "pp.4-5, 4 The WikiEval Dataset",
+      "score": 2.038,
+      "chars": 1502
+     },
+     {
+      "label": "S2",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "p.5, 5 Experiments",
+      "score": -0.02,
+      "chars": 1502
+     },
+     {
+      "label": "S3",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "p.4, 4 The WikiEval Dataset",
+      "score": -1.136,
+      "chars": 1502
+     },
+     {
+      "label": "S4",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "p.1, Abstract",
+      "score": -1.789,
+      "chars": 1067
+     },
+     {
+      "label": "S5",
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "where": "pp.2-3, 3 Evaluation Strategies",
+      "score": -2.305,
+      "chars": 1502
+     }
+    ],
+    "weak_evidence": true
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 5,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 25830.8,
+   "input": {
+    "messages": 6,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2311.09476"
+       ],
+       "k": 5,
+       "query": "human annotations"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 3507,
+    "output_tokens": 52,
+    "cache_read_tokens": 0
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 6,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 2240.1,
+   "input": {
+    "arxiv_ids": [
+     "2311.09476"
+    ],
+    "k": 5,
+    "query": "human annotations"
+   },
+   "output": {
+    "query": "human annotations",
+    "passages": [
+     {
+      "label": "S6",
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "where": "p.7, 5.1 ARES Ranking",
+      "score": 4.17,
+      "chars": 322
+     },
+     {
+      "label": "S7",
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "where": "pp.15-16, A.6 Synthetic Query and Answer Generation",
+      "score": 2.438,
+      "chars": 1297
+     },
+     {
+      "label": "S8",
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "where": "pp.6-7, 5.1 ARES Ranking",
+      "score": 1.885,
+      "chars": 1502
+     },
+     {
+      "label": "S9",
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "where": "p.9, 7 Limitations",
+      "score": 1.879,
+      "chars": 1220
+     },
+     {
+      "label": "S10",
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "where": "p.1, Abstract",
+      "score": 1.076,
+      "chars": 1030
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 7,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 38561.1,
+   "input": {
+    "messages": 8,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "Ragas is designed as a **reference‑free** evaluator: its metrics are computed only from the retrieved passages and the generated answer, and the authors explicitly state that the framework “does not have to rely on ground‑truth human annotations”【S4】.  \n\nARES, by contrast, still requires a modest amount of human‑annotated data. The paper reports that a “human preference validation set” of roughly 150–300 datapoints is needed for its prediction‑powered inference step, and that this small set of annotations is essential for accurate ranking of RAG systems【S9】 (and further experiments show that 150 annotations is the minimum viable size【S6】).  \n\nThus, Ragas can be evaluated without any human annotations, whereas ARES needs a few hundred human‑annotated examples to achieve reliable evaluation.",
+    "tool_calls": [],
+    "stop_reason": "end"
+   },
+   "usage": {
+    "input_tokens": 3627,
+    "output_tokens": 208,
+    "cache_read_tokens": 1536
+   },
+   "cost_usd": null,
+   "error": null
+  }
+ ],
+ "status": "answered",
+ "answer": "Ragas is designed as a **reference‑free** evaluator: its metrics are computed only from the retrieved passages and the generated answer, and the authors explicitly state that the framework “does not have to rely on ground‑truth human annotations”[S4].  \n\nARES, by contrast, still requires a modest amount of human‑annotated data. The paper reports that a “human preference validation set” of roughly 150–300 datapoints is needed for its prediction‑powered inference step, and that this small set of annotations is essential for accurate ranking of RAG systems[S9] (and further experiments show that 150 annotations is the minimum viable size[S6]).  \n\nThus, Ragas can be evaluated without any human annotations, whereas ARES needs a few hundred human‑annotated examples to achieve reliable evaluation.",
+ "refusal_reason": null,
+ "citations": [
+  {
+   "label": "S4",
+   "chunk_id": "2309.15217#section-0001",
+   "arxiv_id": "2309.15217",
+   "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+   "page_start": 1,
+   "page_end": 1,
+   "section": "Abstract",
+   "char_start": 319,
+   "char_end": 1386,
+   "text": "Abstract\n\nWe introduce Ragas (Retrieval Augmented Generation Assessment), a framework for reference-free evaluation of Retrieval Augmented Generation (RAG) pipelines. RAG systems are composed of a retrieval and an LLM based generation module, and provide LLMs with knowledge from a reference textual database, which enables them to act as a natural language layer between a user and textual databases, reducing the risk of hallucinations. Evaluating RAG architectures is, however, challenging because there are several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages in a faithful way, or the quality of the generation itself. With Ragas, we put forward a suite of metrics which can be used to evaluate these different dimensions without having to rely on ground truth human annotations. We posit that such a framework can crucially contribute to faster evaluation cycles of RAG architectures, which is especially important given the fast adoption of LLMs.",
+   "score": -1.7886
+  },
+  {
+   "label": "S9",
+   "chunk_id": "2311.09476#section-0030",
+   "arxiv_id": "2311.09476",
+   "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+   "page_start": 9,
+   "page_end": 9,
+   "section": "7 Limitations",
+   "char_start": 35441,
+   "char_end": 36661,
+   "text": "7 Limitations\n\nARES relies on a small set of annotations in the human preference validation set (roughly 150-300 datapoints but more is better). These annotations often require an annotator familiar with the RAG system’s domain application. While these annotations can be easy to generate for general-domain applications, more specialized domains, such as law, medicine, and finance, may require annotators with specialized expertise.\n\nThe LLMs used in ARES benefit substantially from GPU-based hardware with substantial storage. In ARES, DeBERTa-v3-Large (304M) and FLAN-T5-XXL (11.3B) required GPUs with about 32GB of memory to run, taking several hours for fine-tuning and generation, respectively. While commercial GPUs are widely available, they are not easily accessible to all NLP researchers and practitioners due to their costs.\n\nAdditionally, all of the datasets used in our evaluation of ARES are in English, a well-resourced language with abundant annotations. Future work should explore how ARES can be employed in other languages by utilizing different LLMs for the ARES judge and the synthetic data generation. This can help us better understand the strengths and weaknesses of the current ARES framework.",
+   "score": 1.8787
+  },
+  {
+   "label": "S6",
+   "chunk_id": "2311.09476#section-0024",
+   "arxiv_id": "2311.09476",
+   "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+   "page_start": 7,
+   "page_end": 7,
+   "section": "5.1 ARES Ranking",
+   "char_start": 28783,
+   "char_end": 29105,
+   "text": "used ARES with human annotation sets ranging in size from 25 to 400 and found that 150 is the minimum number required (Table 3). Second, we explored whether GPT-4 generations could replace human annotations entirely, finding that GPT-4 is less good than humans in this role, though the idea arguably has promise (Table 4).",
+   "score": 4.17
+  }
+ ],
+ "invalid_citations": [],
+ "budget_exhausted": false,
+ "latency_ms": 85555.7,
+ "error": null,
+ "totals": {
+  "llm_calls": 4,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "input_tokens": 9390,
+  "output_tokens": 351,
+  "cache_read_tokens": 1536,
+  "cost_usd": null,
+  "llm_ms": 82573.9,
+  "tool_ms": 2980.9
+ }
+}
