@@ -1,0 +1,25 @@
+# Embedding fine-tuning on a free Kaggle T4 with kaggle-gpu-runner (kgrun):
+# https://github.com/timo893131/kaggle-gpu-runner
+# Kaggle clones `repo` at the pushed commit, so the repository must be public.
+# The Kaggle user name comes from KAGGLE_USERNAME; tokens never go in this file.
+
+[project]
+repo = "https://github.com/timo893131/paper-agent.git"
+slug_prefix = "paperrag-ft"
+state_dir = "state"
+gpu = "NvidiaTeslaT4"
+internet = true
+budget_min = 240
+setup = ["bash scripts/kaggle_setup.sh"]
+# one GPU: Kaggle's T4 machine has two, and the trainer would otherwise use DataParallel
+env = { DEVICE = "cuda", TOKENIZERS_PARALLELISM = "false", CUDA_VISIBLE_DEVICES = "0" }
+fail_on_error = true
+
+# passages, synthetic queries (Qwen2.5-1.5B on the GPU), filters, hard negatives
+[stages.data]
+run = ["bash scripts/kaggle_finetune.sh data"]
+
+# training, then the retrieval evaluation of the base and fine-tuned models
+[stages.train]
+inputs = ["data"]
+run = ["bash scripts/kaggle_finetune.sh train"]

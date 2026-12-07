@@ -1,0 +1,19 @@
+{
+ "stage": "data",
+ "commit": "c003d33b9ad105b697f587a2f68e933569b21454",
+ "minutes": 18.2,
+ "commands": [
+  {
+   "kind": "setup",
+   "cmd": "bash scripts/kaggle_setup.sh",
+   "rc": 0,
+   "minutes": 0.85
+  },
+  {
+   "kind": "run",
+   "cmd": "bash scripts/kaggle_finetune.sh data",
+   "rc": 0,
+   "minutes": 17.29
+  }
+ ]
+}

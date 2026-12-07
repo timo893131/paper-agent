@@ -25,6 +25,9 @@ class TrainConfig:
     learning_rate: float = 2e-5
     warmup_ratio: float = 0.1
     max_seq_length: int = 512
+    # GradCache: the loss still sees all 64 pairs as in-batch negatives, but the encoder
+    # runs 16 texts at a time, so 64 x 3 texts of 512 tokens fit on a 16 GB T4.
+    mini_batch_size: int = 16
     seed: int = 13
     use_negatives: bool = True
 
@@ -119,7 +122,7 @@ def train(
         model=model,
         args=args,
         train_dataset=dataset,
-        loss=losses.MultipleNegativesRankingLoss(model),
+        loss=losses.CachedMultipleNegativesRankingLoss(model, mini_batch_size=cfg.mini_batch_size),
         evaluator=evaluator,
     )
     trainer.train()

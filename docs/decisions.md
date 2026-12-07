@@ -171,7 +171,7 @@
 - 搜尋範圍是所有 train 段落，不只前 30 名；只取前 30 名時有些問題找不到合格的負例。
 
 ### D30. 訓練：MNRL，依 val 選 epoch
-- MultipleNegativesRankingLoss 搭配 hard negative，同 batch 其他段落也當負例。用 `NO_DUPLICATES` batch sampler，避免同一段落在同一 batch 出現兩次而變成錯誤的負例。
+- MultipleNegativesRankingLoss 搭配 hard negative，同 batch 其他段落也當負例。實際用它的 GradCache 版本（`CachedMultipleNegativesRankingLoss`，每次只編碼 16 筆）：第一次在 Kaggle T4 上跑，batch 64 ×（問題、正例、負例）× 512 token 用完 16 GB 顯存而失敗。GradCache 的梯度和一般版本數學上相同，batch 仍是 64，只是多花一些時間；改小 batch 則會減少 in-batch 負例，改變訓練本身。用 `NO_DUPLICATES` batch sampler，避免同一段落在同一 batch 出現兩次而變成錯誤的負例。
 - 每個 epoch 在 val（15 篇論文的所有段落）上算 MRR@10，保留最佳的 checkpoint；訓練前先算一次原始模型的 val 分數。微調後沒有比較好時，`ft train` 會印出「NOT improved」，結果照實回報，不換設定重跑到好看為止。
 - 超參數（lr 2e-5、batch 64、3 epoch、warmup 10%）是 sentence-transformers 文件的常用值，沒有在 test 上調。
 
@@ -184,3 +184,16 @@
 - `ft bundle` 只打包結果檔、訓練 log、資料統計和問題（段落只存 id，不含論文全文）。模型權重 130 MB，放進 repo 不合適；要公開的話推到使用者的 Hugging Face，notebook 預設不推。
 - arXiv 下載 135 篇論文時會遇到 429/503，所以所有 arXiv 請求都會重試（最多 5 次，指數退避，遵守 `Retry-After`，上限 300 秒）。
 
+
+### D33. 主要在 Kaggle 跑，Colab notebook 保留為備用
+- Kaggle 免費 GPU 可以從這個雲端 session 用 [kaggle-gpu-runner](https://github.com/timo893131/kaggle-gpu-runner) 送出與監看，結果直接下載回來，使用者不用手動操作 notebook、上傳 zip；Colab 只能手動執行。
+- 分成兩個階段：`data`（產生問題、挖負例）和 `train`（訓練與評測）。`train` 讀 `data` 的輸出，所以訓練或評測出錯時不必重新產生資料。
+- Kaggle 映像的 Python 版本不一定是 3.12，所以 `scripts/kaggle_setup.sh` 另建 uv 環境；torch 用映像原本的版本與 CUDA build，從 PyTorch 的 index 安裝，才能配合映像的 GPU driver。環境建好後先確認 CUDA 可用，不可用就直接失敗，不會在 CPU 上慢慢跑。
+- Kaggle 會 clone repo，所以 repo 必須是 public；token 不放進 repo URL（會出現在 notebook 程式碼裡）。
+- 下載輸出時排除段落全文與原始輸出；模型權重只下載到 session 暫存區，不進 repo。
+
+### D34. 微調結果照實回報：test 上不顯著，reranker 後沒有差別
+- 比較兩個模型時用**成對** bootstrap（同一題兩個模型的分數相減，再對差值重抽樣，`paperrag ft compare`），而不是看兩個各自的信賴區間是否重疊：兩個區間重疊不代表差異不顯著，差值的區間才回答「哪個比較好」。
+- 結果：dense 檢索的 MRR@10 +0.035，但 82 題上的差值區間包含 0；加上 reranker 後指標完全相同。val 上的改善（0.577 → 0.615）比 test 明顯，因為 val 和訓練資料是同一種合成問題。
+- 不因為結果不顯著就換超參數再跑到好看為止：那等於在 test 上調參。可能的下一步記錄在這裡，但沒有做：更大的生成模型或人工篩選問題、更多訓練論文、用 val 選學習率。
+- 因此系統預設仍用原始 bge-small；微調模型的價值在不用 reranker 的低延遲情境。
