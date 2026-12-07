@@ -11,7 +11,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from ..llm import LLMError, LLMProvider, Message, cost_usd
+from ..llm import LLMError, LLMProvider, LLMRefusal, Message, cost_usd
 from ..rag.answer import (
     REFUSAL_TEXT,
     SENTINEL,
@@ -61,6 +61,10 @@ class AgentConfig:
     allow_ingest: bool = True
     max_ingest: int = 3
     search_k: int = 6
+    # A failed model call is retried this many times before the run ends. The provider SDK
+    # already retries 429/5xx; this covers generations the service could not parse (Groq
+    # answers 400 when gpt-oss writes a malformed tool call), which a new sample usually fixes.
+    llm_retries: int = 1
 
 
 def _usage(u) -> dict[str, int]:
@@ -123,26 +127,31 @@ class Agent:
             if last and i > 0:
                 trace.budget_exhausted = True
                 messages.append(Message(role="user", content=BUDGET_PROMPT))
-            t = time.perf_counter()
-            try:
-                resp = self.llm.complete(
-                    messages, tools=None if last else specs, max_tokens=cfg.max_tokens
-                )
-            except LLMError as exc:
-                trace.steps.append(
-                    Step(
-                        len(trace.steps) + 1,
-                        "llm",
-                        self.llm.model,
-                        round((time.perf_counter() - t) * 1000, 1),
-                        {"messages": len(messages)},
-                        {},
-                        error=str(exc)[:500],
+            resp = None
+            for attempt in range(cfg.llm_retries + 1):
+                t = time.perf_counter()
+                try:
+                    resp = self.llm.complete(
+                        messages, tools=None if last else specs, max_tokens=cfg.max_tokens
                     )
-                )
-                yield "step", trace.steps[-1]
-                yield finish("error", error=str(exc)[:500])
-                return
+                    break
+                except LLMError as exc:
+                    trace.steps.append(
+                        Step(
+                            len(trace.steps) + 1,
+                            "llm",
+                            self.llm.model,
+                            round((time.perf_counter() - t) * 1000, 1),
+                            {"messages": len(messages), "attempt": attempt + 1},
+                            {},
+                            error=str(exc)[:500],
+                        )
+                    )
+                    yield "step", trace.steps[-1]
+                    if isinstance(exc, LLMRefusal) or attempt == cfg.llm_retries:
+                        yield finish("error", error=str(exc)[:500])
+                        return
+            assert resp is not None
             tokens += resp.usage.input_tokens + resp.usage.output_tokens
             tokens += resp.usage.cache_read_tokens
             step = Step(

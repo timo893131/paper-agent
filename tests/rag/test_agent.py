@@ -153,7 +153,7 @@ def test_provider_error_ends_the_run_with_status_error(rag):
     def boom(messages, tools):
         raise LLMError("rate limited")
 
-    _, trace = run(agent(rag, [boom]))
+    _, trace = run(agent(rag, [boom], llm_retries=0))
     assert trace.status == "error" and "rate limited" in trace.error
     assert trace.steps[-1].error
 
@@ -251,3 +251,14 @@ def test_api_streams_steps_and_serves_the_stored_trace(client):
 def test_api_bad_arxiv_id_is_an_error_event(client):
     r = client.post("/v1/agent/runs", json={"question": "q", "arxiv_ids": ["not an id"]})
     assert parse_sse(r.text)[0][0] == "error"
+
+
+def test_a_failed_model_call_is_retried_once(rag):
+    def bad(messages, tools):
+        raise LLMError("400 Parsing failed")
+
+    _, trace = run(agent(rag, [bad, reply("INSUFFICIENT_EVIDENCE")]))
+    assert trace.status == "refused"
+    assert [s.error is not None for s in trace.steps] == [True, False]
+    _, trace = run(agent(rag, [bad, bad]))
+    assert trace.status == "error" and len(trace.steps) == 2
