@@ -1,0 +1,67 @@
+{
+ "run_id": "1249a956e515",
+ "question": "How do DPR and unsupervised Contriever compare with BM25?",
+ "started_at": "2026-12-07T07:22:47+00:00",
+ "provider": "openai_compatible",
+ "model": "openai/gpt-oss-120b",
+ "config": {
+  "max_steps": 8,
+  "max_tool_calls": 16,
+  "max_total_tokens": 60000,
+  "max_tokens": null,
+  "allow_ingest": false,
+  "max_ingest": 3,
+  "search_k": 6,
+  "llm_retries": 1,
+  "scope": null
+ },
+ "steps": [
+  {
+   "index": 1,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 56.7,
+   "input": {
+    "messages": 2,
+    "attempt": 1
+   },
+   "output": {},
+   "usage": null,
+   "cost_usd": null,
+   "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95xfts3e139rczvcfqnc790` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing"
+  },
+  {
+   "index": 2,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 55.4,
+   "input": {
+    "messages": 2,
+    "attempt": 2
+   },
+   "output": {},
+   "usage": null,
+   "cost_usd": null,
+   "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95xfts3e139rczvcfqnc790` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing"
+  }
+ ],
+ "status": "error",
+ "answer": "",
+ "refusal_reason": null,
+ "citations": [],
+ "invalid_citations": [],
+ "budget_exhausted": false,
+ "latency_ms": 112.2,
+ "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95xfts3e139rczvcfqnc790` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+ "totals": {
+  "llm_calls": 2,
+  "tool_calls": 0,
+  "tool_errors": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cache_read_tokens": 0,
+  "cost_usd": null,
+  "llm_ms": 112.1,
+  "tool_ms": 0
+ }
+}

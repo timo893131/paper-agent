@@ -1,0 +1,510 @@
+{
+ "run_id": "887a9da57fef",
+ "question": "How do ReAct and Toolformer teach a language model to use external tools?",
+ "started_at": "2026-12-07T07:21:47+00:00",
+ "provider": "openai_compatible",
+ "model": "openai/gpt-oss-120b",
+ "config": {
+  "max_steps": 8,
+  "max_tool_calls": 16,
+  "max_total_tokens": 60000,
+  "max_tokens": null,
+  "allow_ingest": false,
+  "max_ingest": 3,
+  "search_k": 6,
+  "llm_retries": 1,
+  "scope": null
+ },
+ "steps": [
+  {
+   "index": 1,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 159.5,
+   "input": {
+    "messages": 2,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "list_papers",
+      "arguments": {}
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 95,
+    "output_tokens": 35,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 2,
+   "kind": "tool",
+   "name": "list_papers",
+   "latency_ms": 9.7,
+   "input": {},
+   "output": {
+    "papers": [
+     {
+      "arxiv_id": "1901.04085",
+      "title": "Passage Re-ranking with BERT",
+      "published": "2019-01-13"
+     },
+     {
+      "arxiv_id": "1908.10084",
+      "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+      "published": "2019-08-27"
+     },
+     {
+      "arxiv_id": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "published": "2020-02-10"
+     },
+     {
+      "arxiv_id": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "published": "2020-04-10"
+     },
+     {
+      "arxiv_id": "2004.12832",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "published": "2020-04-27"
+     },
+     {
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "published": "2020-05-22"
+     },
+     {
+      "arxiv_id": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "published": "2020-07-02"
+     },
+     {
+      "arxiv_id": "2104.08663",
+      "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "published": "2021-04-17"
+     },
+     {
+      "arxiv_id": "2112.04426",
+      "title": "Improving language models by retrieving from trillions of tokens",
+      "published": "2021-12-08"
+     },
+     {
+      "arxiv_id": "2112.09118",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "published": "2021-12-16"
+     },
+     {
+      "arxiv_id": "2208.03299",
+      "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+      "published": "2022-08-05"
+     },
+     {
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "published": "2022-10-06"
+     },
+     {
+      "arxiv_id": "2210.07316",
+      "title": "MTEB: Massive Text Embedding Benchmark",
+      "published": "2022-10-13"
+     },
+     {
+      "arxiv_id": "2212.03533",
+      "title": "Text Embeddings by Weakly-Supervised Contrastive Pre-training",
+      "published": "2022-12-07"
+     },
+     {
+      "arxiv_id": "2212.10496",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "published": "2022-12-20"
+     },
+     {
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "published": "2023-02-09"
+     },
+     {
+      "arxiv_id": "2305.14251",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "published": "2023-05-23"
+     },
+     {
+      "arxiv_id": "2306.05685",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "published": "2023-06-09"
+     },
+     {
+      "arxiv_id": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "published": "2023-07-06"
+     },
+     {
+      "arxiv_id": "2309.07597",
+      "title": "C-Pack: Packed Resources For General Chinese Embeddings",
+      "published": "2023-09-14"
+     },
+     {
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "published": "2023-09-26"
+     },
+     {
+      "arxiv_id": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "published": "2023-10-17"
+     },
+     {
+      "arxiv_id": "2311.09476",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "published": "2023-11-16"
+     },
+     {
+      "arxiv_id": "2401.15884",
+      "title": "Corrective Retrieval Augmented Generation",
+      "published": "2024-01-29"
+     },
+     {
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "published": "2024-04-24"
+     }
+    ],
+    "count": 25
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 3,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 9411.0,
+   "input": {
+    "messages": 4,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2210.03629"
+       ],
+       "k": 5,
+       "query": "how does ReAct teach language model to use external tools"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 1139,
+    "output_tokens": 76,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 4,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 1842.0,
+   "input": {
+    "arxiv_ids": [
+     "2210.03629"
+    ],
+    "k": 5,
+    "query": "how does ReAct teach language model to use external tools"
+   },
+   "output": {
+    "query": "how does ReAct teach language model to use external tools",
+    "passages": [
+     {
+      "label": "S1",
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "where": "p.10, ETHICS STATEMENT",
+      "score": 4.183,
+      "chars": 844
+     },
+     {
+      "label": "S2",
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "where": "pp.2-3, 1 INTRODUCTION",
+      "score": 3.808,
+      "chars": 612
+     },
+     {
+      "label": "S3",
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "where": "p.2, 1 INTRODUCTION",
+      "score": 3.38,
+      "chars": 1476
+     },
+     {
+      "label": "S4",
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "where": "p.5, 3.2 METHODS",
+      "score": 3.029,
+      "chars": 1273
+     },
+     {
+      "label": "S5",
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "where": "p.3, 1 INTRODUCTION",
+      "score": 2.931,
+      "chars": 881
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 5,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 18664.5,
+   "input": {
+    "messages": 6,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "",
+    "tool_calls": [
+     {
+      "name": "search_papers",
+      "arguments": {
+       "arxiv_ids": [
+        "2302.04761"
+       ],
+       "k": 5,
+       "query": "how does Toolformer teach language model to use tools"
+      }
+     }
+    ],
+    "stop_reason": "tool_use"
+   },
+   "usage": {
+    "input_tokens": 1612,
+    "output_tokens": 53,
+    "cache_read_tokens": 1536
+   },
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 6,
+   "kind": "tool",
+   "name": "search_papers",
+   "latency_ms": 1622.2,
+   "input": {
+    "arxiv_ids": [
+     "2302.04761"
+    ],
+    "k": 5,
+    "query": "how does Toolformer teach language model to use tools"
+   },
+   "output": {
+    "query": "how does Toolformer teach language model to use tools",
+    "passages": [
+     {
+      "label": "S6",
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "where": "p.1, Abstract",
+      "score": 10.057,
+      "chars": 1045
+     },
+     {
+      "label": "S7",
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "where": "p.11, 8 Conclusion",
+      "score": 9.739,
+      "chars": 539
+     },
+     {
+      "label": "S8",
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "where": "p.2, 3 Filter API Calls LM Dataset LM Dataset with API Calls",
+      "score": 9.645,
+      "chars": 629
+     },
+     {
+      "label": "S9",
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "where": "p.1, 1 Introduction",
+      "score": 9.43,
+      "chars": 1040
+     },
+     {
+      "label": "S10",
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "where": "p.6, 4.2.2 Math Datasets",
+      "score": 9.402,
+      "chars": 594
+     }
+    ],
+    "weak_evidence": false
+   },
+   "usage": null,
+   "cost_usd": null,
+   "error": null
+  },
+  {
+   "index": 7,
+   "kind": "llm",
+   "name": "openai/gpt-oss-120b",
+   "latency_ms": 27664.5,
+   "input": {
+    "messages": 8,
+    "tools_offered": true
+   },
+   "output": {
+    "text": "**ReAct** teaches a language model to use tools by interleaving *thought* (verbal reasoning) and *action* tokens in the prompted output.  The model’s action space is extended with external‑environment operations (e.g., “search Wikipedia”, “click WebShop”) while the thought space remains pure language [S5].  During inference the model generates a reasoning trace, decides whether an external action is needed, issues the action, receives the observation, and then continues reasoning with the new context [S2][S3].  This “reason‑to‑act, act‑to‑reason” loop lets the model dynamically query external resources and incorporate the results into its subsequent reasoning.\n\n**Toolformer** trains a model to invoke tools in a fully self‑supervised way.  First a large corpus is automatically annotated with many possible API calls (calculator, search engine, translation, etc.).  Each candidate call is kept only if inserting the tool’s result reduces the model’s future token‑prediction perplexity [S8][S9].  The model is then fine‑tuned on these filtered examples, learning **when** to call a tool, **which** API to use, **what arguments** to pass, and **how** to blend the tool’s output into its next predictions [S6][S7].  No human annotations are required; the learning signal comes from the language‑model loss itself.",
+    "tool_calls": [],
+    "stop_reason": "end"
+   },
+   "usage": {
+    "input_tokens": 3866,
+    "output_tokens": 320,
+    "cache_read_tokens": 512
+   },
+   "cost_usd": null,
+   "error": null
+  }
+ ],
+ "status": "answered",
+ "answer": "**ReAct** teaches a language model to use tools by interleaving *thought* (verbal reasoning) and *action* tokens in the prompted output.  The model’s action space is extended with external‑environment operations (e.g., “search Wikipedia”, “click WebShop”) while the thought space remains pure language [S5].  During inference the model generates a reasoning trace, decides whether an external action is needed, issues the action, receives the observation, and then continues reasoning with the new context [S2][S3].  This “reason‑to‑act, act‑to‑reason” loop lets the model dynamically query external resources and incorporate the results into its subsequent reasoning.\n\n**Toolformer** trains a model to invoke tools in a fully self‑supervised way.  First a large corpus is automatically annotated with many possible API calls (calculator, search engine, translation, etc.).  Each candidate call is kept only if inserting the tool’s result reduces the model’s future token‑prediction perplexity [S8][S9].  The model is then fine‑tuned on these filtered examples, learning **when** to call a tool, **which** API to use, **what arguments** to pass, and **how** to blend the tool’s output into its next predictions [S6][S7].  No human annotations are required; the learning signal comes from the language‑model loss itself.",
+ "refusal_reason": null,
+ "citations": [
+  {
+   "label": "S5",
+   "chunk_id": "2210.03629#section-0008",
+   "arxiv_id": "2210.03629",
+   "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+   "page_start": 3,
+   "page_end": 3,
+   "section": "1 INTRODUCTION",
+   "char_start": 9507,
+   "char_end": 10388,
+   "text": "The idea of ReAct is simple: we augment the agent’s action space to ˆ A = A ∪L, where L is the space of language. An action ˆat ∈L in the language space, which we will refer to as a thought or a reasoning trace, does not affect the external environment, thus leading to no observation feedback. Instead, a thought ˆat aims to compose useful information by reasoning over the current context ct, and update the context ct+1 = (ct, ˆat) to support future reasoning or acting. As shown in Figure 1, there could be various types of useful thoughts, e.g. decomposing task goals and create action plans (2b, Act 1; 1d, Thought 1), injecting commonsense knowledge relevant to task solving (2b, Act 1), extracting important parts from observations (1d, Thought2, 4), track progress and transit action plans (2b, Act 8), handle exceptions and adjust action plans (1d, Thought 3), and so on.",
+   "score": 2.9309
+  },
+  {
+   "label": "S2",
+   "chunk_id": "2210.03629#section-0005",
+   "arxiv_id": "2210.03629",
+   "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+   "page_start": 2,
+   "page_end": 3,
+   "section": "1 INTRODUCTION",
+   "char_start": 5602,
+   "char_end": 6214,
+   "text": "In this work, we present ReAct, a general paradigm to combine reasoning and acting with language models for solving diverse language reasoning and decision making tasks (Figure 1). ReAct prompts LLMs to generate both verbal reasoning traces and actions pertaining to a task in an interleaved manner, which allows the model to perform dynamic reasoning to create, maintain, and adjust high-level plans for acting (reason to act), while also interact with the external environments (e.g. Wikipedia) to incorporate additional information into reasoning (act to reason).\n\nPublished as a conference paper at ICLR 2023",
+   "score": 3.8082
+  },
+  {
+   "label": "S3",
+   "chunk_id": "2210.03629#section-0004",
+   "arxiv_id": "2210.03629",
+   "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+   "page_start": 2,
+   "page_end": 2,
+   "section": "1 INTRODUCTION",
+   "char_start": 4124,
+   "char_end": 5600,
+   "text": "answers from questions in arithmetic, commonsense, and symbolic reasoning tasks (Wei et al., 2022). However, this “chain-of-thought” reasoning is a static black box, in that the model uses its own internal representations to generate thoughts and is not grounded in the external world, which limits its ability to reason reactively or update its knowledge. This can lead to issues like fact hallucination and error propagation over the reasoning process (Figure 1 (1b)). On the other hand, recent work has explored the use of pre-trained language models for planning and acting in interactive environments (Ahn et al., 2022; Nakano et al., 2021; Yao et al., 2020; Huang et al., 2022a), with a focus on predicting actions via language priors. These approaches usually convert multi-modal observations into text, use a language model to generate domain-specific actions or plans, and then use a controller to choose or execute them. However, they do not employ language models to reason abstractly about high-level goals or maintain a working memory to support acting, barring Huang et al. (2022b) who perform a limited form of verbal reasoning to reiterate spatial facts about the current state. Beyond such simple embodied tasks to interact with a few blocks, there have not been studies on how reasoning and acting can be combined in a synergistic manner for general task solving, and if such a combination can bring systematic benefits compared to reasoning or acting alone.",
+   "score": 3.3802
+  },
+  {
+   "label": "S8",
+   "chunk_id": "2302.04761#section-0007",
+   "arxiv_id": "2302.04761",
+   "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+   "page_start": 2,
+   "page_end": 2,
+   "section": "3 Filter API Calls LM Dataset LM Dataset with API Calls",
+   "char_start": 5456,
+   "char_end": 6085,
+   "text": "As our approach is agnostic of the dataset being used, we can apply it to the exact same dataset that was used to pretrain a model in the first place. This ensures that the model does not lose any of its generality and language modeling abilities. We conduct experiments on a variety of differ-\n\nent downstream tasks, demonstrating that after learning to use tools, Toolformer, which is based on a pretrained GPT-J model (Wang and Komatsuzaki, 2021) with 6.7B parameters, achieves much stronger zero-shot results, clearly outperforming a much larger GPT-3 model (Brown et al., 2020) and\n\nseveral other baselines on various tasks.",
+   "score": 9.6449
+  },
+  {
+   "label": "S9",
+   "chunk_id": "2302.04761#section-0003",
+   "arxiv_id": "2302.04761",
+   "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+   "page_start": 1,
+   "page_end": 1,
+   "section": "1 Introduction",
+   "char_start": 2764,
+   "char_end": 3804,
+   "text": "Figure 1: Exemplary predictions of Toolformer. The model autonomously decides to call different APIs (from top to bottom: a question answering system, a calculator, a machine translation system, and a Wikipedia search engine) to obtain information that is useful for completing a piece of text.\n\nA simple way to overcome these limitations of today’s language models is to give them the ability to use external tools such as search engines, calculators, or calendars. However, existing approaches either rely on large amounts of human annotations (Komeili et al., 2022; Thoppilan et al., 2022) or limit tool use to task-specific settings only (e.g., Gao et al., 2022; Parisi et al., 2022), hindering a more widespread adoption of tool use in LMs. Therefore, we propose Toolformer, a model that learns to use tools in a novel way, which fulfills the following desiderata:\n\n• The use of tools should be learned in a self-supervised way without requiring large amounts of human annotations. This is impor-\n\narXiv:2302.04761v1 [cs.CL] 9 Feb 2023",
+   "score": 9.4304
+  },
+  {
+   "label": "S6",
+   "chunk_id": "2302.04761#section-0001",
+   "arxiv_id": "2302.04761",
+   "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+   "page_start": 1,
+   "page_end": 1,
+   "section": "Abstract",
+   "char_start": 230,
+   "char_end": 1275,
+   "text": "Abstract\n\nLanguage models (LMs) exhibit remarkable abilities to solve new tasks from just a few examples or textual instructions, especially at scale. They also, paradoxically, struggle with basic functionality, such as arithmetic or factual lookup, where much simpler and smaller models excel. In this paper, we show that LMs can teach themselves to use external tools via simple APIs and achieve the best of both worlds. We introduce Toolformer, a model trained to decide which APIs to call, when to call them, what arguments to pass, and how to best incorporate the results into future token prediction. This is done in a self-supervised way, requiring nothing more than a handful of demonstrations for each API. We incorporate a range of tools, including a calculator, a Q&A system, a search engine, a translation system, and a calendar. Toolformer achieves substantially improved zero-shot performance across a variety of downstream tasks, often competitive with much larger models, without sacrificing its core language modeling abilities.",
+   "score": 10.0566
+  },
+  {
+   "label": "S7",
+   "chunk_id": "2302.04761#section-0039",
+   "arxiv_id": "2302.04761",
+   "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+   "page_start": 11,
+   "page_end": 11,
+   "section": "8 Conclusion",
+   "char_start": 43383,
+   "char_end": 43922,
+   "text": "8 Conclusion\n\nWe have introduced Toolformer, a language model\n\nthat learns in a self-supervised way how to use different tools such as search engines, calculators, and translation systems via simple API calls. This is done by finetuning on a large number of sampled API calls that are filtered based on whether they\n\nreduce perplexity on future tokens. Toolformer considerably improves zero-shot performance of a 6.7B parameter GPT-J model, enabling it to even outperform a much larger GPT-3 model on a range of different downstream tasks.",
+   "score": 9.7392
+  }
+ ],
+ "invalid_citations": [],
+ "budget_exhausted": false,
+ "latency_ms": 59374.3,
+ "error": null,
+ "totals": {
+  "llm_calls": 4,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "input_tokens": 6712,
+  "output_tokens": 484,
+  "cache_read_tokens": 3072,
+  "cost_usd": null,
+  "llm_ms": 55899.5,
+  "tool_ms": 3473.9
+ }
+}
