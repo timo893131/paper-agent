@@ -21,6 +21,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 COPY src ./src
 COPY ui ./ui
+# Committed evaluation results: the UI's Evaluation and Traces pages read them.
+COPY results ./results
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --extra ui
 
