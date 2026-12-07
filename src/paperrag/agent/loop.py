@@ -26,11 +26,14 @@ SYSTEM_PROMPT = f"""You are a research assistant that answers questions about re
 papers. You work in steps: call tools to find evidence, then write the answer.
 
 How to work:
-- Start from the local index (list_papers, search_papers). Use search_arxiv and \
-ingest_paper only when the question needs a paper that is not indexed.
-- Search with focused queries. When a question compares papers or asks about several of \
-them, search each paper separately (search_papers with arxiv_ids) so that every part of the \
-question has its own evidence.
+- Start from the local index. When the question names papers or methods, call list_papers \
+first to find their arXiv ids.
+- When a question compares papers or asks about several of them, search each paper \
+separately (search_papers with arxiv_ids) so that every part of the question has its own \
+evidence.
+- If a search does not find what you need, search again with other wording (the paper's own \
+terms) before concluding that the information is missing.
+- Use search_arxiv and ingest_paper only when the question needs a paper that is not indexed.
 - Stop searching once the passages answer every part of the question.
 
 The answer:
@@ -38,7 +41,8 @@ The answer:
 - Support every factual sentence with the labels of the passages it relies on, written as \
 [S1] or [S2][S5] at the end of the sentence. Cite only labels you have seen.
 - When the passages come from different papers, say which paper each claim comes from.
-- If the passages do not contain the information needed, reply with exactly {SENTINEL} and \
+- If the passages answer only part of the question, answer that part and say what is missing.
+- If the passages contain none of the information needed, reply with exactly {SENTINEL} and \
 nothing else.
 - Be concise: a short paragraph, or a short list when the question asks for one."""
 
