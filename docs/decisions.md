@@ -184,3 +184,10 @@
 - `ft bundle` 只打包結果檔、訓練 log、資料統計和問題（段落只存 id，不含論文全文）。模型權重 130 MB，放進 repo 不合適；要公開的話推到使用者的 Hugging Face，notebook 預設不推。
 - arXiv 下載 135 篇論文時會遇到 429/503，所以所有 arXiv 請求都會重試（最多 5 次，指數退避，遵守 `Retry-After`，上限 300 秒）。
 
+
+### D33. 主要在 Kaggle 跑，Colab notebook 保留為備用
+- Kaggle 免費 GPU 可以從這個雲端 session 用 [kaggle-gpu-runner](https://github.com/timo893131/kaggle-gpu-runner) 送出與監看，結果直接下載回來，使用者不用手動操作 notebook、上傳 zip；Colab 只能手動執行。
+- 分成兩個階段：`data`（產生問題、挖負例）和 `train`（訓練與評測）。`train` 讀 `data` 的輸出，所以訓練或評測出錯時不必重新產生資料。
+- Kaggle 映像的 Python 版本不一定是 3.12，所以 `scripts/kaggle_setup.sh` 另建 uv 環境；torch 用映像原本的版本與 CUDA build，從 PyTorch 的 index 安裝，才能配合映像的 GPU driver。環境建好後先確認 CUDA 可用，不可用就直接失敗，不會在 CPU 上慢慢跑。
+- Kaggle 會 clone repo，所以 repo 必須是 public；token 不放進 repo URL（會出現在 notebook 程式碼裡）。
+- 下載輸出時排除段落全文與原始輸出；模型權重只下載到 session 暫存區，不進 repo。
