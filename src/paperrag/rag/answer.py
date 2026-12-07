@@ -213,7 +213,12 @@ class AnswerEngine:
                     final = ev.response
         except LLMError as exc:
             yield "error", {"message": str(exc)}
-            yield done(refused=False, error=str(exc))
+            yield done(
+                refused=False,
+                error=str(exc),
+                llm_ms=round((time.perf_counter() - t_llm) * 1000, 1),
+                http=exc.http,
+            )
             return
 
         text = final.text if final else "".join(buffer)

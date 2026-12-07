@@ -93,6 +93,9 @@ class StreamEvent:
 class LLMError(RuntimeError):
     """A provider call failed or returned something unusable."""
 
+    # HTTP attempts behind the failed call, when the provider records them (see http_stats)
+    http: dict[str, Any] | None = None
+
 
 class LLMRefusal(LLMError):
     """The model declined the request (e.g. a safety classifier)."""

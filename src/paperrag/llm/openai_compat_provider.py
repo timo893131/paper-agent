@@ -187,14 +187,19 @@ class OpenAICompatibleProvider:
             stop_reason=stop,
         )
 
+    def _failed(self, exc: Exception, stats: http_stats.CallStats) -> LLMError:
+        err = LLMError(f"{self.name} request failed: {exc}")
+        err.http = stats.to_dict()
+        return err
+
     def complete(self, messages, tools: list[ToolSpec] | None = None, max_tokens=None):
-        try:
-            with http_stats.track() as stats:
+        with http_stats.track() as stats:
+            try:
                 completion = self.client.chat.completions.create(
                     **self._request(messages, tools, max_tokens)
                 )
-        except openai.APIError as exc:  # after the SDK's own retries
-            raise LLMError(f"{self.name} request failed: {exc}") from exc
+            except openai.APIError as exc:  # after the SDK's own retries
+                raise self._failed(exc, stats) from exc
         response = self._parse(completion)
         response.http = stats.to_dict()
         return response
@@ -212,7 +217,10 @@ class OpenAICompatibleProvider:
         parts: list[str] = []
         usage, finish, model = None, None, self.model
         with http_stats.track() as stats:  # retries happen before the first chunk
-            chunks = self.client.chat.completions.create(**params)
+            try:
+                chunks = self.client.chat.completions.create(**params)
+            except openai.APIError as exc:
+                raise self._failed(exc, stats) from exc
         for chunk in chunks:
             model = chunk.model or model
             if chunk.usage is not None:

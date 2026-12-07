@@ -77,7 +77,8 @@ def render_answer(answer: str, citations: list[dict], invalid: list | None = Non
 
     def label(m: re.Match) -> str:
         c = by_label.get(m.group(1))
-        return f"**[{m.group(1)}: {c['arxiv_id']} {pages(c)}]**" if c else ""
+        # a code span renders anywhere; bold markers right after a word do not
+        return f" `{m.group(1)} · {c['arxiv_id']} {pages(c)}`" if c else ""
 
     st.markdown(re.sub(r"\[(S\d+)\]", label, answer))
     if invalid:

@@ -69,7 +69,7 @@ services:
   ui:
     build: .
     image: paperrag:local
-    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--browser.gatherUsageStats", "false"]
+    command: ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--browser.gatherUsageStats", "false", "--client.toolbarMode", "minimal"]
     environment:
       PAPERRAG_API_URL: http://api:8000
     depends_on:

@@ -50,6 +50,7 @@ with tab_ret:
             for r in rows
         ],
         hide_index=True,
+        height=36 * (len(rows) + 1) + 3,  # all rows, no inner scrollbar
     )
     source(rel(run) + "/metrics.json")
     cal = browse.refusal_calibration(run)

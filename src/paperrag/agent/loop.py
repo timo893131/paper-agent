@@ -145,6 +145,7 @@ class Agent:
                             {"messages": len(messages), "attempt": attempt + 1},
                             {},
                             error=str(exc)[:500],
+                            http=exc.http,
                         )
                     )
                     yield "step", trace.steps[-1]
