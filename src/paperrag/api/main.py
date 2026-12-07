@@ -1,5 +1,5 @@
-"""HTTP API: health, configuration, papers (ingest), search, RAG question answering (SSE)
-and plain chat (SSE). Later stages add /v1/agent/runs and /v1/eval.
+"""HTTP API: health, configuration, papers (ingest), search, RAG question answering (SSE),
+the research agent (SSE, with stored traces) and plain chat (SSE).
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
 from .. import __version__
+from ..agent import build_agent, trace_store
 from ..config import Settings, get_settings
 from ..llm import LLMError, LLMProvider, Message, cost_usd, get_llm
 from ..rag import arxiv
@@ -222,6 +223,60 @@ def ask(req: AskRequest, rag: RAGDep, llm: LLMDep) -> Iterator[ServerSentEvent]:
         req.question, arxiv_ids=req.arxiv_ids, mode=req.mode, rerank=req.rerank
     ):
         yield ServerSentEvent(event=name, data=data)
+
+
+# ---- agent ---------------------------------------------------------------------------
+class AgentRunRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2_000)
+    arxiv_ids: list[str] | None = Field(default=None, max_length=30)
+    strategy: str | None = None
+    max_steps: int | None = Field(default=None, ge=1, le=20)
+    allow_ingest: bool | None = None
+
+
+@app.post("/v1/agent/runs", response_class=EventSourceResponse)
+def agent_run(
+    req: AgentRunRequest, rag: RAGDep, llm: LLMDep, settings: SettingsDep
+) -> Iterator[ServerSentEvent]:
+    """Run the agent as SSE: `start`, one `step` per model or tool call, then `done` with the
+    full trace (answer, citations, totals). The trace is stored and served by GET."""
+    try:
+        scope = [arxiv.parse_id(i)[0] for i in req.arxiv_ids] if req.arxiv_ids else None
+        agent = build_agent(
+            rag,
+            llm,
+            settings,
+            scope=scope,
+            strategy=req.strategy,
+            max_steps=req.max_steps,
+            # a request can turn ingesting off, never on when the server disables it
+            allow_ingest=False if req.allow_ingest is False else None,
+        )
+    except (arxiv.ArxivError, KeyError) as exc:
+        yield ServerSentEvent(event="error", data={"message": str(exc)})
+        return
+    store = trace_store(settings)
+    for name, data in agent.run(req.question):
+        if name == "step":
+            yield ServerSentEvent(event="step", data=data.to_dict())
+        elif name == "done":
+            store.save(data)
+            yield ServerSentEvent(event="done", data=data.to_dict())
+        else:
+            yield ServerSentEvent(event=name, data=data)
+
+
+@app.get("/v1/agent/runs")
+def agent_runs(settings: SettingsDep, limit: int = 50) -> dict:
+    return {"runs": trace_store(settings).list(limit=max(1, min(limit, 200)))}
+
+
+@app.get("/v1/agent/runs/{run_id}")
+def agent_run_trace(run_id: str, settings: SettingsDep) -> dict:
+    try:
+        return trace_store(settings).get(run_id)
+    except KeyError as exc:
+        raise HTTPException(404, f"no agent run {run_id}") from exc
 
 
 @app.post("/v1/chat", response_class=EventSourceResponse)

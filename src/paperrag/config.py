@@ -59,6 +59,13 @@ class Settings(BaseSettings):
     refusal_min_score: float | None = None
     warm_up: bool = True  # API: load models in the background at startup
 
+    # ---- agent --------------------------------------------------------------------------
+    agent_max_steps: int = 8  # model calls per run, including the final answer
+    agent_max_tool_calls: int = 16
+    agent_max_total_tokens: int = 60_000
+    agent_allow_ingest: bool = True  # the agent may download and index arXiv papers
+    agent_max_ingest: int = 3  # papers per run
+
     @property
     def strategies(self) -> list[str]:
         names = [s.strip() for s in self.index_strategies.split(",") if s.strip()]

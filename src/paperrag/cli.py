@@ -91,6 +91,59 @@ def _ask(args: argparse.Namespace) -> int:
     return 0
 
 
+def _agent(args: argparse.Namespace) -> int:
+    """Run the research agent and print each step as it happens."""
+    from .agent import build_agent, trace_store
+    from .rag import arxiv
+    from .rag.services import get_rag
+
+    settings = get_settings()
+    scope = [arxiv.parse_id(i)[0] for i in args.ids] if args.ids else None
+    agent = build_agent(
+        get_rag(),
+        get_llm(settings),
+        settings,
+        scope=scope,
+        strategy=args.strategy,
+        max_steps=args.max_steps,
+        allow_ingest=False if args.no_ingest else None,
+    )
+    store = trace_store(settings)
+    trace = None
+    for name, data in agent.run(args.question):
+        if name == "step" and data.kind == "llm":
+            calls = ", ".join(
+                f"{c['name']}({json.dumps(c['arguments'], ensure_ascii=False)})"
+                for c in data.output["tool_calls"]
+            )
+            print(f"#{data.index} model {data.latency_ms:.0f} ms -> {calls or 'final answer'}")
+        elif name == "step":
+            out = data.output
+            if data.error:
+                summary = f"ERROR {data.error}"
+            elif "passages" in out:
+                summary = " ".join(f"{p['label']}:{p['arxiv_id']}" for p in out["passages"])
+            else:
+                summary = json.dumps(out, ensure_ascii=False)[:160]
+            print(f"#{data.index} {data.name} {data.latency_ms:.0f} ms: {summary}")
+        elif name == "done":
+            trace = data
+    assert trace is not None
+    store.save(trace)
+    print(f"\n[{trace.status}] {trace.answer}")
+    for c in trace.citations:
+        print(f"  [{c['label']}] {c['title'][:60]} (arXiv:{c['arxiv_id']}, p.{c['page_start']})")
+    if trace.invalid_citations:
+        print(f"  invalid citations removed: {trace.invalid_citations}")
+    totals = trace.totals()
+    print(
+        json.dumps({"run_id": trace.run_id, "latency_ms": trace.latency_ms} | totals),
+        file=sys.stderr,
+    )
+    print(f"trace: {store.root / (trace.run_id + '.json')}", file=sys.stderr)
+    return 0 if trace.status != "error" else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="paperrag")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -116,6 +169,14 @@ def main(argv: list[str] | None = None) -> int:
             sp.add_argument("-k", type=int, default=8)
             sp.add_argument("--no-rerank", action="store_true")
         sp.set_defaults(func=fn)
+
+    ag = sub.add_parser("agent", help="multi-step research agent with an inspectable trace")
+    ag.add_argument("question")
+    ag.add_argument("--ids", nargs="*", help="limit the run to these indexed papers")
+    ag.add_argument("--strategy", default=None, help="chunking strategy (default: settings)")
+    ag.add_argument("--max-steps", type=int, default=None)
+    ag.add_argument("--no-ingest", action="store_true", help="do not download new papers")
+    ag.set_defaults(func=_agent)
 
     from .eval.cli import add_parser as add_eval_parser
 

@@ -66,7 +66,12 @@ class AnthropicProvider:
         out: list[dict[str, Any]] = []
         for m in rest:
             if m.role == "user":
-                out.append({"role": "user", "content": m.content})
+                prev = out[-1] if out else None
+                if prev and prev["role"] == "user" and isinstance(prev["content"], list):
+                    # text after tool results (e.g. the agent's budget notice) joins that turn
+                    prev["content"].append({"type": "text", "text": m.content})
+                else:
+                    out.append({"role": "user", "content": m.content})
             elif m.role == "assistant":
                 if m.raw is not None and m.raw_provider == self.name:
                     out.append({"role": "assistant", "content": _echo_content(m.raw)})
