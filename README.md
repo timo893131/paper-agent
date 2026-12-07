@@ -2,22 +2,66 @@
 
 [![ci](https://github.com/timo893131/paper-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/timo893131/paper-agent/actions/workflows/ci.yml)
 
-一個專注研究論文的 RAG 與 Agent 系統：混合檢索、引用到論文與頁碼、證據不足時拒答，並用可重跑的評測集與 embedding 微調量化每個設計選擇。
+**問論文問題，得到可查證的答案。** 一個專注研究論文的 RAG 與 Agent 系統：每句話都引用到論文與頁碼，證據不足就拒答；每個設計選擇都用可重跑的評測量過，並附信賴區間。
 
-> **v2 開發中**。完整計畫見 [docs/PLAN.md](docs/PLAN.md)，各階段以獨立 PR 交付。2025 年的第一版保留在 [legacy/](legacy/)。
+![Ask 頁：回答引用到論文與頁碼，下方是延遲、token 與 trace 連結](docs/screenshots/ask.png)
 
-## 進度
+## 特色
 
-| 階段 | 內容 | 狀態 |
+- **可查證**：混合檢索（BM25 + dense）加 cross-encoder 重排，模型只能引用程式編號的段落，回答後逐一檢查引用。檢索分數低於校準過的門檻時，不呼叫 LLM 直接拒答。
+- **用數字做決定**：25 篇鎖定版本的論文、97 題評測集（含 15 題無解題）。切塊、檢索、拒答門檻、embedding 微調、Agent 都用同一套程式量測，結果檔全部進 repo。
+- **多步驟 Agent**：跨篇比較題交給 Agent。它會先查有哪些論文、再逐篇搜尋，有步數與 token 預算，一定會結束。
+- **看得見每一步**：每個問題和每次 Agent 執行都存成 trace，包含各步驟延遲、token、成本，以及被 API 限流而重試的次數與等待時間。
+- **換模型只改設定**：OpenAI、Anthropic、Ollama、任何 OpenAI 相容服務（例如 Groq 免費額度），tool calling 都經過同一層中性介面。
+
+## 結果摘要
+
+每個數字都來自 repo 裡的結果檔，詳細表格與信賴區間在下方各節。
+
+| 問題 | 結果 | 來源 |
 | --- | --- | --- |
-| 1 | 骨架：LLM provider 介面（OpenAI / Anthropic / Ollama / Fake）、FastAPI 串流、docker compose、CI | 完成（PR #3） |
-| 2 | RAG：arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索（BM25 + dense，RRF）、cross-encoder rerank、引用到論文與頁碼、兩層拒答、SSE 問答 | 完成（PR #4） |
-| 3 | 評測：25 篇鎖定版本的論文、97 題（含 15 題無解題）、檢索指標與信賴區間、拒答門檻校準、回答品質（規則 + LLM judge）、OpenAI 相容 provider（Groq 免費額度） | 完成（PR #5） |
-| 4 | embedding 微調：依論文切分 train/val/test、Qwen2.5-1.5B 產生合成問題與過濾、hard negative、MNRL 訓練、用同一份評測程式比較（Colab notebook） | 完成（PR #6、#7） |
-| 5 | 多步驟 Agent：tool calling、預算上限、每一步存成 trace、SSE、用同一套評分比較一般 RAG | 本 PR |
-| 6 | 介面、README 產品頁、面試筆記 | 未開始 |
+| 混合檢索 + 重排找得到證據嗎？ | Recall@10 0.813、MRR@10 0.531（82 題有解題，section 切塊）；只用 dense 是 0.628／0.362 | [retrieval metrics](results/retrieval/20261206-151308-f5cb572/metrics.json) |
+| 有回答時答得對嗎？ | judge 判正確 0.841、忠實度 0.976（n=63）；無解題 15 題全部拒答 | [answer metrics](results/answer/20261206-152257-0d2eccb/metrics.json) |
+| 代價是什麼？ | 有解題 82 題中 19 題被誤拒；跨篇比較題 10 題只答對 1 題 | 同上 |
+| Agent 能救比較題嗎？ | test 5 題：正確 0 → 2、拒答 3 → 1；但每題 4.7k–19k 輸入 token、30–89 秒，5 題不足以宣稱顯著 | [agent per_question](results/answer/20261207-071957-5630294-agent/per_question.jsonl) |
+| 微調 embedding 有用嗎？ | dense MRR@10 0.362 → 0.398，但差值 95% 區間 −0.032 到 +0.101，不顯著；加上 reranker 後完全沒有差別 | [compare_vs_base.json](results/finetune/20261207-054133-3564c9a-finetuned/compare_vs_base.json) |
 
-評測數字見下方[評測](#評測)，每個數字都連到產生它的結果檔。微調結果見 [Embedding 微調](#embedding-微調)。
+**未測**：Agent 在單篇題與無解題上的表現、人工校驗 judge、評測題的人工抽查（尚未完成）。
+
+## 架構
+
+```mermaid
+flowchart LR
+  UI[Streamlit UI] -->|HTTP / SSE| API[FastAPI]
+  API --> RET[混合檢索<br/>BM25 + bge-small, RRF]
+  RET --> QD[(Qdrant)]
+  RET --> RR[cross-encoder 重排]
+  RR -->|分數低於門檻| REF[拒答]
+  RR --> LLM[LLM provider<br/>OpenAI / Anthropic / Ollama / 相容服務]
+  API --> AG[Agent loop<br/>list / search / arXiv / ingest]
+  AG --> RET
+  AG --> LLM
+  API --> PG[(Postgres<br/>論文目錄、query log)]
+  UI -.->|讀取| RES[results/ 評測結果檔]
+```
+
+## 介面
+
+| 頁面 | 用途 |
+| --- | --- |
+| **Ask** | 一般 RAG：串流回答、引用到頁碼、檢索到的段落與分數、延遲與 token |
+| **Agent** | 多步驟研究：每一步（模型決定呼叫什麼工具、工具結果）即時出現 |
+| **Papers** | 輸入 arXiv id 下載並建立索引 |
+| **Retrieval** | 同一個查詢在 BM25、dense、hybrid、hybrid + rerank 的排序並排比較（不呼叫 LLM） |
+| **Traces** | 每個問題與 Agent 執行的步驟時間軸；最近查詢的 p50/p95 延遲、token、被限流次數 |
+| **Evaluation** | 檢索、回答品質、Agent 對一般 RAG、微調的結果表，每張表標示來源檔；不需要 API 也能看 |
+
+<table>
+<tr><td><img src="docs/screenshots/agent.png" alt="Agent 頁"></td><td><img src="docs/screenshots/traces.png" alt="Traces 頁"></td></tr>
+<tr><td><img src="docs/screenshots/evaluation-agent.png" alt="Evaluation：Agent 對一般 RAG"></td><td><img src="docs/screenshots/evaluation-retrieval.png" alt="Evaluation：檢索"></td></tr>
+</table>
+
+截圖是本機實際執行的畫面（設定與時間見 [docs/screenshots/README.md](docs/screenshots/README.md)），畫面中的單次回答不是評測結果。
 
 ## Quick start
 
@@ -29,6 +73,7 @@ docker compose up --build
 - API：http://localhost:8000/docs
 - UI：http://localhost:8501
 - 換成真實模型：在 `.env` 設定 `LLM_PROVIDER=openai`、`anthropic`、`ollama` 或 `openai_compatible`（例如免費的 Groq，設定見[評測](#免費跑回答評測groq)），並填入對應的 key。
+- 檢索層拒答：在 `.env` 設定 `REFUSAL_MIN_SCORE=3.6887`（在評測集上校準的值，見[檢索](#檢索)）；不設定時只靠模型自己判斷證據不足。
 - 本機 Ollama：`docker compose --profile ollama up`，之後執行 `docker compose exec ollama ollama pull llama3.2`。
 
 加入論文並提問（UI 的 Papers / Ask 分頁也可以操作）：
@@ -40,7 +85,7 @@ curl -N -X POST localhost:8000/v1/ask -H 'content-type: application/json' \
   -d '{"question": "How many retrieved documents does RAG-Token use for open-domain QA?"}'
 ```
 
-`/v1/ask` 串流事件依序為 `retrieval`（檢索到的段落、分數、各階段耗時）→ `token` → `citations`（論文、頁碼、章節、原文）→ `done`（延遲、token、成本）。證據不足時改送 `refusal`。第一次啟動會下載 embedding 與 reranker 模型（約 130 MB），`/health/ready` 的 `models` 欄位變成 `ok` 就代表可以使用。
+`/v1/ask` 串流事件依序為 `retrieval`（檢索到的段落、分數、各階段耗時）→ `token` → `citations`（論文、頁碼、章節、原文）→ `done`（延遲、token、成本、HTTP 重試、query log 的 `run_id`）。證據不足時改送 `refusal`。第一次啟動會下載 embedding 與 reranker 模型（約 130 MB），`/health/ready` 的 `models` 欄位變成 `ok` 就代表可以使用。
 
 在主機上使用 CLI（需先 `docker compose up -d postgres qdrant`）：
 
@@ -141,7 +186,7 @@ uv run paperrag eval report        # 由結果檔產生下方表格
 - **單篇題**：有回答時 judge 判正確 0.881，忠實度 0.974；把拒答也算錯的端到端正確率是 0.722。
 - **跨篇比較題是明顯弱點**：10 題中 6 題被拒答（4 題是模型自己判斷證據不足），端到端只答對 1 題。有回答的 4 題，gold 證據被引用涵蓋的比例只有 0.208。一次檢索取前 8 個 chunk，很難同時涵蓋兩篇論文。這正是階段 5 Agent 要解決的問題：拆成子問題，逐篇檢索。
 - **引用精確率（0.515）遠低於忠實度（0.976）**：引用的 chunk 常常不是標註的 gold 段落，但 judge 認為它們確實支持陳述，因為同一事實常在論文中出現多次。規則指標只是下限。**judge 的判定尚未經人工校驗**。
-- **延遲不代表模型速度**：有回答的請求中，首 token 到結束只差約 0.2 秒，時間幾乎都花在 LLM 呼叫。最快的幾次呼叫不到 1 秒（例如 q002 的 LLM 呼叫 614 ms，見 `per_question.jsonl`），p50 卻約 20 秒。推測主要是免費額度每分鐘 8000 token 限制下，SDK 自動重試 429 的等待時間，但結果檔沒有記錄重試次數，無法分開。階段 6 的可觀測性會記錄重試。
+- **延遲不代表模型速度**：有回答的請求中，首 token 到結束只差約 0.2 秒，時間幾乎都花在 LLM 呼叫。最快的幾次呼叫不到 1 秒（例如 q002 的 LLM 呼叫 614 ms，見 `per_question.jsonl`），p50 卻約 20 秒。推測主要是免費額度每分鐘 8000 token 限制下，SDK 自動重試 429 的等待時間，但結果檔沒有記錄重試次數，無法分開。階段 6 起每次呼叫都會記錄 HTTP 重試（見[可觀測性](#可觀測性)），但這次評測是在那之前跑的，**重試佔了多少延遲仍是未測**。
 - **成本**：免費額度，`pricing.yaml` 沒有這兩個模型的價格，所以標示未定價，不估算。
 
 ### 這次評測抓到的問題
@@ -182,7 +227,7 @@ judge 預設是 `qwen/qwen3.8-27b`（`--judge-model` 可改），刻意和生成
 
 怎麼讀這些數字：
 - **dense 的 MRR@10 從 0.362 到 0.398（+0.035），但在 82 題上不顯著**：成對 bootstrap 的差值 95% 區間是 −0.032 到 +0.101，包含 0。29 題變好、15 題變差。另外兩種切塊的 dense 也是同方向、同樣不顯著（fixed512 +0.037，fixed256 +0.007）。
-- **在 val（15 篇沒看過的論文、231 題合成問題）上有改善**：MRR@10 從 0.577 到 0.615，三個 epoch 依序 0.593、0.608、0.615（[`train_summary.json`](results/finetune/train-3564c9a/train_summary.json)）。val 和訓練資料是同一種由 Qwen2.5-1.5B 產生的問題；test 的 97 題是另外撰寫、經人工抽查的研究者式問題（[D20](docs/decisions.md)），風格不同，增幅較小、較不確定並不意外。
+- **在 val（15 篇沒看過的論文、231 題合成問題）上有改善**：MRR@10 從 0.577 到 0.615，三個 epoch 依序 0.593、0.608、0.615（[`train_summary.json`](results/finetune/train-3564c9a/train_summary.json)）。val 和訓練資料是同一種由 Qwen2.5-1.5B 產生的問題；test 的 97 題是另外撰寫的研究者式問題（[D20](docs/decisions.md)；同樣由 LLM 撰寫，人工抽查尚未完成），風格不同，增幅較小、較不確定並不意外。
 - **加上 reranker 後完全沒有差別**：reranker 從混合檢索的前 50 名重新排序。微調改變了部分題目前 50 名裡的候選（`per_question.jsonl` 中 261 列有 69 列排序不同），但相關段落都仍在前 50 名內、reranker 給的名次也相同，所以指標一樣。對這個系統的最終檢索品質來說，**微調沒有帶來可量測的改善**；它的價值在不用 reranker、需要低延遲的情境（dense p50 約 12 ms，加 reranker 約 280 ms，見 metrics.json）。
 - **可重現性**：Kaggle 上用原始模型跑出的 12 組設定中，11 組和階段 3 在 Qdrant 伺服器上的結果完全相同，只有 fixed256/hybrid 差 0.012（GPU 與 CPU 的浮點差異造成 RRF 同分順序不同）。
 - **成本**：產生資料 18 分鐘、訓練加評測 12 分鐘，訓練本身 176 秒（[`kgrun_stage_*.json`](results/finetune/train-3564c9a/)，`train_summary.json` 的 train_runtime）。都在 Kaggle 免費額度內。
@@ -250,6 +295,21 @@ uv run paperrag agent "How do RAG, REALM and GraphRAG differ in the size of the 
 - **Agent 在單篇題與無解題上的表現未測**：免費額度每天 20 萬 token，Agent 一題約 1–2 萬，97 題要跑好幾天。
 - **judge 會誤判**：dev 題 q077 中，judge 把「ColBERT 快 170 倍」判為沒有根據，但被引用的段落確實寫了 170。judge 的判定尚未經人工校驗。
 
+## 可觀測性
+
+API 收到的每個問題與每次 Agent 執行都存成一筆 trace，放在 Postgres 的 `query_log` 表（[D40](docs/decisions.md)）。一般 RAG 的 trace 有兩步：檢索與 LLM 呼叫；Agent 的 trace 有每一次模型呼叫與工具呼叫。每一步記錄：
+
+- 輸入、輸出（段落只存編號、論文、分數）、延遲、token、成本（`pricing.yaml` 沒有價格的模型標示未定價，不估算）。
+- LLM 呼叫背後的 HTTP 請求次數、429 與 5xx 次數，以及重試花掉的時間（[D41](docs/decisions.md)）。失敗的呼叫也會記錄，所以被限流到失敗時看得出等了多久。
+
+```bash
+curl 'localhost:8000/v1/traces?kind=agent&limit=20'  # 最近的執行（摘要）
+curl localhost:8000/v1/traces/stats                  # 每種請求的狀態數、p50/p95、token、成本、被限流次數
+curl localhost:8000/v1/traces/<run_id>               # 完整 trace
+```
+
+UI 的 Traces 頁顯示同樣的內容，也能打開評測結果附帶的 trace（`results/answer/<run>/traces/`）。沒有接 Langfuse 或 OpenTelemetry；要接的話，換一個 `TraceStore` 實作即可（未實作）。
+
 ## 開發
 
 ```bash
@@ -266,4 +326,24 @@ uv run pytest
 - `uv run pytest -m integration`：連線真的 Postgres 與 Qdrant（需先 `docker compose up -d postgres qdrant`）。
 - `uv run pytest -m models`：下載真實的 bge-small 與 cross-encoder 模型。
 
-設計決策與出處見 [docs/decisions.md](docs/decisions.md)。
+## 文件
+
+- [docs/decisions.md](docs/decisions.md)：每個設計決策、理由與出處（D1–D43）。
+- [docs/interview-notes.md](docs/interview-notes.md)：面試筆記：架構白板版、重要數字與來源、常見追問、限制。
+- [docs/PLAN.md](docs/PLAN.md)：原始計畫。
+- [docs/eval-review.md](docs/eval-review.md)：評測題的自動檢查與人工抽查方法。
+
+## 開發歷程
+
+每個階段一個 PR：
+
+| 階段 | 內容 | PR |
+| --- | --- | --- |
+| 1 | 骨架：LLM provider 介面（OpenAI / Anthropic / Ollama / Fake）、FastAPI 串流、docker compose、CI | #3 |
+| 2 | RAG：arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索、cross-encoder rerank、引用與拒答、SSE 問答 | #4 |
+| 3 | 評測：25 篇論文、97 題、檢索指標與信賴區間、拒答門檻校準、回答品質（規則 + LLM judge）、OpenAI 相容 provider | #5 |
+| 4 | embedding 微調：依論文切分、合成問題、hard negative、Kaggle T4 訓練、成對 bootstrap 比較 | #6、#7 |
+| 5 | 多步驟 Agent：tool calling、預算、trace、SSE、與一般 RAG 同一套評分 | #8 |
+| 6 | 可觀測性（query log、HTTP 重試）、六頁介面、README、面試筆記 | 本 PR |
+
+2025 年的第一版保留在 [legacy/](legacy/)。
