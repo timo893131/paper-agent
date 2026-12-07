@@ -39,5 +39,18 @@
   },
   "actions": [],
   "embedding_model": "BAAI/bge-small-en-v1.5",
-  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "resumes": [
+    {
+      "git_commit": "ede1dd7",
+      "git_dirty": false,
+      "timestamp_utc": "2026-12-07T07:44:41+00:00",
+      "judge": {
+        "model": "qwen/qwen3.8-27b",
+        "effort": "none",
+        "max_tokens": 900
+      },
+      "actions": []
+    }
+  ]
 }
