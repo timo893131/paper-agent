@@ -16,12 +16,16 @@ dependencies = [
     "pyyaml>=6.0",
     "qdrant-client>=1.20.0",
     "sentence-transformers>=6.3.0",
-    "torch>=2.15.0",
+    "torch>=2.6",
     "uvicorn[standard]>=0.55.0",
 ]
 
 [project.optional-dependencies]
 ui = ["streamlit>=1.68.0"]
+finetune = [
+    "accelerate>=1.16.0",
+    "datasets>=5.2.0",
+]
 
 [project.scripts]
 paperrag = "paperrag.cli:main"

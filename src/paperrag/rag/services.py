@@ -11,7 +11,7 @@ from qdrant_client import QdrantClient
 from ..config import Settings, get_settings
 from ..llm import LLMProvider
 from .answer import AnswerEngine
-from .catalog import Catalog, PostgresCatalog
+from .catalog import Catalog, MemoryCatalog, PostgresCatalog
 from .chunking import STRATEGIES, HFTokenizer, Tokenizer
 from .embeddings import Embedder, SentenceTransformerEmbedder
 from .ingest import Ingestor
@@ -86,13 +86,23 @@ def build_rag(
     collections and catalog table, and may swap in a fine-tuned embedding model)."""
     s = s or get_settings()
     embedder = _embedder(embedding_model or s.embedding_model, s.device)
-    client = QdrantClient(url=s.qdrant_url, timeout=60)
+    # ":memory:" / "memory": embedded Qdrant and an in-process catalog, for notebooks (Colab)
+    # and one-shot evaluation runs that should not need Docker. Nothing persists.
+    if s.qdrant_url == ":memory:":
+        client = QdrantClient(":memory:")
+    else:
+        client = QdrantClient(url=s.qdrant_url, timeout=60)
+    catalog = (
+        MemoryCatalog()
+        if s.database_url == "memory"
+        else PostgresCatalog(s.database_url, table=catalog_table)
+    )
     return RAG(
         stores=build_stores(client, prefix or s.qdrant_prefix, s.strategies, embedder),
         embedder=embedder,
         tokenizer=_tokenizer(embedding_model or s.embedding_model),
         reranker=_reranker(s.reranker_model, s.device) if s.reranker_model else None,
-        catalog=PostgresCatalog(s.database_url, table=catalog_table),
+        catalog=catalog,
         pdf_dir=Path(s.data_dir) / "pdfs",
         default_strategy=s.chunk_strategy,
         candidates=s.retrieval_candidates,
