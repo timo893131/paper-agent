@@ -138,7 +138,9 @@ def cmd_train(args: argparse.Namespace) -> int:
     )
     b, a = summary["val_before"], summary["val_after_best"]
     m = summary["selection_metric"]
-    verdict = "improved" if a[m] > b[m] else "NOT improved: the base model is better on val"
+    verdict = (
+        "improved" if a[m] > b[m] else "NOT improved: the base model is as good or better on val"
+    )
     print(f"val {m}: base {b[m]} -> fine-tuned (best epoch) {a[m]}: {verdict}")
     print(f"model: {summary['model_dir']}")
     return 0

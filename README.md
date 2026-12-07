@@ -181,7 +181,7 @@ judge 預設是 `qwen/qwen3.8-27b`（`--judge-model` 可改），刻意和生成
 1. **依論文切分**（`paperrag ft split`）：test 就是 25 篇評測論文；train 120 篇、val 15 篇另外從 arXiv 搜尋（cs.CL / cs.IR、2019 年後、排除 survey）。清單鎖在 [`evals/finetune_split.yaml`](evals/finetune_split.yaml)，CI 檢查三組沒有交集。
 2. **合成問題**（`ft data`）：每篇取 20 個段落，用 Qwen2.5-1.5B-Instruct（greedy）各產生一個問題，再過濾掉指涉段落、抄原文、引用編號、和評測題太像（Jaccard ≥ 0.5）的問題。
 3. **hard negative**：用原始模型在其他論文的段落中找最像的一個，但分數要低於正例的 95%，避免把其實也正確的段落當成負例。
-4. **訓練**（`ft train`）：MultipleNegativesRankingLoss、batch 64、3 epoch，依 val 的 MRR@10 選最佳 epoch；如果微調反而變差，程式會直接說。
+4. **訓練**（`ft train`）：MultipleNegativesRankingLoss（GradCache 版，T4 放得下 batch 64）、batch 64、3 epoch，依 val 的 MRR@10 選最佳 epoch；如果微調反而變差，程式會直接說。
 5. **評測**（`ft evaluate --memory`）：用嵌入式 Qdrant，不需要 Docker。本機用原始模型驗證過，嵌入式後端和 Qdrant 伺服器跑出的指標完全相同。
 
 在 Kaggle 免費 T4 上跑（用 [kaggle-gpu-runner](https://github.com/timo893131/kaggle-gpu-runner)，設定在 [`kgrun.toml`](kgrun.toml)，分成 `data`、`train` 兩個階段；Kaggle 要能 clone，所以 repo 必須是 public）：

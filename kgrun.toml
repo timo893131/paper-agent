@@ -11,7 +11,8 @@ gpu = "NvidiaTeslaT4"
 internet = true
 budget_min = 240
 setup = ["bash scripts/kaggle_setup.sh"]
-env = { DEVICE = "cuda", TOKENIZERS_PARALLELISM = "false" }
+# one GPU: Kaggle's T4 machine has two, and the trainer would otherwise use DataParallel
+env = { DEVICE = "cuda", TOKENIZERS_PARALLELISM = "false", CUDA_VISIBLE_DEVICES = "0" }
 fail_on_error = true
 
 # passages, synthetic queries (Qwen2.5-1.5B on the GPU), filters, hard negatives

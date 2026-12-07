@@ -171,7 +171,7 @@
 - 搜尋範圍是所有 train 段落，不只前 30 名；只取前 30 名時有些問題找不到合格的負例。
 
 ### D30. 訓練：MNRL，依 val 選 epoch
-- MultipleNegativesRankingLoss 搭配 hard negative，同 batch 其他段落也當負例。用 `NO_DUPLICATES` batch sampler，避免同一段落在同一 batch 出現兩次而變成錯誤的負例。
+- MultipleNegativesRankingLoss 搭配 hard negative，同 batch 其他段落也當負例。實際用它的 GradCache 版本（`CachedMultipleNegativesRankingLoss`，每次只編碼 16 筆）：第一次在 Kaggle T4 上跑，batch 64 ×（問題、正例、負例）× 512 token 用完 16 GB 顯存而失敗。GradCache 的梯度和一般版本數學上相同，batch 仍是 64，只是多花一些時間；改小 batch 則會減少 in-batch 負例，改變訓練本身。用 `NO_DUPLICATES` batch sampler，避免同一段落在同一 batch 出現兩次而變成錯誤的負例。
 - 每個 epoch 在 val（15 篇論文的所有段落）上算 MRR@10，保留最佳的 checkpoint；訓練前先算一次原始模型的 val 分數。微調後沒有比較好時，`ft train` 會印出「NOT improved」，結果照實回報，不換設定重跑到好看為止。
 - 超參數（lr 2e-5、batch 64、3 epoch、warmup 10%）是 sentence-transformers 文件的常用值，沒有在 test 上調。
 
