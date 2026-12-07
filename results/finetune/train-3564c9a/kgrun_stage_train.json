@@ -1,0 +1,19 @@
+{
+ "stage": "train",
+ "commit": "3564c9a31f24597ce3823a8ea94d8a99c0f19041",
+ "minutes": 11.5,
+ "commands": [
+  {
+   "kind": "setup",
+   "cmd": "bash scripts/kaggle_setup.sh",
+   "rc": 0,
+   "minutes": 1.06
+  },
+  {
+   "kind": "run",
+   "cmd": "bash scripts/kaggle_finetune.sh train",
+   "rc": 0,
+   "minutes": 10.42
+  }
+ ]
+}

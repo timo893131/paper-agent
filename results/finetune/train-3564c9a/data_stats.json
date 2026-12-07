@@ -1,0 +1,51 @@
+{
+  "generator": "Qwen/Qwen2.5-1.5B-Instruct",
+  "per_paper": 20,
+  "sets": {
+    "train": {
+      "papers": 120,
+      "papers_failed": [],
+      "passages": 5217,
+      "passages_usable": 4408,
+      "sampled": 2306,
+      "generation_seconds": 448.8,
+      "filter": {
+        "refers_to_passage": 343,
+        "copies_passage": 55,
+        "duplicate": 7,
+        "cites_reference": 1,
+        "near_test_question": 1,
+        "length": 1,
+        "kept": 1898
+      }
+    },
+    "val": {
+      "papers": 15,
+      "papers_failed": [],
+      "passages": 550,
+      "passages_usable": 447,
+      "sampled": 290,
+      "generation_seconds": 60.6,
+      "filter": {
+        "refers_to_passage": 51,
+        "copies_passage": 8,
+        "kept": 231
+      }
+    }
+  },
+  "hard_negatives": {
+    "skipped_as_likely_false_negative": 255373,
+    "with_negative": 1898,
+    "margin": 0.95,
+    "miner": "BAAI/bge-small-en-v1.5"
+  },
+  "prompt_sha256": "8b13a2e75637a504",
+  "environment": {
+    "git_commit": "c003d33",
+    "git_dirty": false,
+    "timestamp_utc": "2026-12-07T05:25:59+00:00",
+    "python": "3.12.3",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4
+  }
+}

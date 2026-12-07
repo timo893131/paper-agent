@@ -191,3 +191,9 @@
 - Kaggle 映像的 Python 版本不一定是 3.12，所以 `scripts/kaggle_setup.sh` 另建 uv 環境；torch 用映像原本的版本與 CUDA build，從 PyTorch 的 index 安裝，才能配合映像的 GPU driver。環境建好後先確認 CUDA 可用，不可用就直接失敗，不會在 CPU 上慢慢跑。
 - Kaggle 會 clone repo，所以 repo 必須是 public；token 不放進 repo URL（會出現在 notebook 程式碼裡）。
 - 下載輸出時排除段落全文與原始輸出；模型權重只下載到 session 暫存區，不進 repo。
+
+### D34. 微調結果照實回報：test 上不顯著，reranker 後沒有差別
+- 比較兩個模型時用**成對** bootstrap（同一題兩個模型的分數相減，再對差值重抽樣，`paperrag ft compare`），而不是看兩個各自的信賴區間是否重疊：兩個區間重疊不代表差異不顯著，差值的區間才回答「哪個比較好」。
+- 結果：dense 檢索的 MRR@10 +0.035，但 82 題上的差值區間包含 0；加上 reranker 後指標完全相同。val 上的改善（0.577 → 0.615）比 test 明顯，因為 val 和訓練資料是同一種合成問題。
+- 不因為結果不顯著就換超參數再跑到好看為止：那等於在 test 上調參。可能的下一步記錄在這裡，但沒有做：更大的生成模型或人工篩選問題、更多訓練論文、用 val 選學習率。
+- 因此系統預設仍用原始 bge-small；微調模型的價值在不用 reranker 的低延遲情境。

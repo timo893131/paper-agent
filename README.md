@@ -13,11 +13,11 @@
 | 1 | 骨架：LLM provider 介面（OpenAI / Anthropic / Ollama / Fake）、FastAPI 串流、docker compose、CI | 完成（PR #3） |
 | 2 | RAG：arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索（BM25 + dense，RRF）、cross-encoder rerank、引用到論文與頁碼、兩層拒答、SSE 問答 | 完成（PR #4） |
 | 3 | 評測：25 篇鎖定版本的論文、97 題（含 15 題無解題）、檢索指標與信賴區間、拒答門檻校準、回答品質（規則 + LLM judge）、OpenAI 相容 provider（Groq 免費額度） | 完成（PR #5） |
-| 4 | embedding 微調：依論文切分 train/val/test、Qwen2.5-1.5B 產生合成問題與過濾、hard negative、MNRL 訓練、用同一份評測程式比較（Colab notebook） | 本 PR；GPU 結果未測 |
+| 4 | embedding 微調：依論文切分 train/val/test、Qwen2.5-1.5B 產生合成問題與過濾、hard negative、MNRL 訓練、用同一份評測程式比較（Colab notebook） | 本 PR |
 | 5 | 多步驟 Agent | 未開始 |
 | 6 | 介面、README 產品頁、面試筆記 | 未開始 |
 
-評測數字見下方[評測](#評測)，每個數字都連到產生它的結果檔。微調的數字還**未測**（等 GPU 結果檔）。
+評測數字見下方[評測](#評測)，每個數字都連到產生它的結果檔。微調結果見 [Embedding 微調](#embedding-微調)。
 
 ## Quick start
 
@@ -169,13 +169,23 @@ judge 預設是 `qwen/qwen3.8-27b`（`--judge-model` 可改），刻意和生成
 
 在免費 T4 GPU 上微調 `BAAI/bge-small-en-v1.5`，再用和[評測](#評測)**同一份檢索評測程式**、同樣 25 篇論文與 97 題比較。可以在 Kaggle（`kgrun.toml`）或 Colab（[notebooks/finetune_bge_small.ipynb](notebooks/finetune_bge_small.ipynb)）跑，兩者都不需要 LLM API key。
 
-| 設定 | Recall@1 | Recall@5 | Recall@10 | MRR@10 |
-| --- | --- | --- | --- | --- |
-| 原始 bge-small（dense） | 未測 | 未測 | 未測 | 未測 |
-| 微調後（dense） | 未測 | 未測 | 未測 | 未測 |
-| 微調後 + hybrid + reranker | 未測 | 未測 | 未測 | 未測 |
+結果（Kaggle T4；訓練資料在 commit `c003d33` 產生，訓練與評測在 `3564c9a`，兩者之間只改了訓練的記憶體用法；section 切塊，82 題有解題）。來源：原始 [`results/finetune/20261207-053832-3564c9a-base/metrics.json`](results/finetune/20261207-053832-3564c9a-base/metrics.json)、微調 [`results/finetune/20261207-054133-3564c9a-finetuned/metrics.json`](results/finetune/20261207-054133-3564c9a-finetuned/metrics.json)、成對比較 [`compare_vs_base.json`](results/finetune/20261207-054133-3564c9a-finetuned/compare_vs_base.json)：
 
-數字只會來自 GPU 上實際跑出的 `results/finetune/*/metrics.json`；還沒跑之前一律是「未測」。
+| 檢索 | 模型 | Recall@1 | Recall@5 | Recall@10 | MRR@10 | nDCG@10 |
+| --- | --- | --- | --- | --- | --- | --- |
+| dense | 原始 bge-small | 0.213 | 0.508 | 0.628 | 0.362 | 0.422 |
+| dense | 微調後 | 0.240 | 0.541 | 0.679 | 0.398 | 0.452 |
+| hybrid（BM25 + dense） | 原始 | 0.303 | 0.646 | 0.732 | 0.469 | 0.524 |
+| hybrid（BM25 + dense） | 微調後 | 0.345 | 0.644 | 0.734 | 0.493 | 0.539 |
+| hybrid + reranker | 原始 | 0.339 | 0.720 | 0.813 | 0.531 | 0.588 |
+| hybrid + reranker | 微調後 | 0.339 | 0.720 | 0.813 | 0.531 | 0.588 |
+
+怎麼讀這些數字：
+- **dense 的 MRR@10 從 0.362 到 0.398（+0.035），但在 82 題上不顯著**：成對 bootstrap 的差值 95% 區間是 −0.032 到 +0.101，包含 0。29 題變好、15 題變差。另外兩種切塊的 dense 也是同方向、同樣不顯著（fixed512 +0.037，fixed256 +0.007）。
+- **在 val（15 篇沒看過的論文、231 題合成問題）上有改善**：MRR@10 從 0.577 到 0.615，三個 epoch 依序 0.593、0.608、0.615（[`train_summary.json`](results/finetune/train-3564c9a/train_summary.json)）。val 和訓練資料是同一種由 Qwen2.5-1.5B 產生的問題；test 的 97 題是另外撰寫、經人工抽查的研究者式問題（[D20](docs/decisions.md)），風格不同，增幅較小、較不確定並不意外。
+- **加上 reranker 後完全沒有差別**：reranker 從混合檢索的前 50 名重新排序。微調改變了部分題目前 50 名裡的候選（`per_question.jsonl` 中 261 列有 69 列排序不同），但相關段落都仍在前 50 名內、reranker 給的名次也相同，所以指標一樣。對這個系統的最終檢索品質來說，**微調沒有帶來可量測的改善**；它的價值在不用 reranker、需要低延遲的情境（dense p50 約 12 ms，加 reranker 約 280 ms，見 metrics.json）。
+- **可重現性**：Kaggle 上用原始模型跑出的 12 組設定中，11 組和階段 3 在 Qdrant 伺服器上的結果完全相同，只有 fixed256/hybrid 差 0.012（GPU 與 CPU 的浮點差異造成 RRF 同分順序不同）。
+- **成本**：產生資料 18 分鐘、訓練加評測 12 分鐘，訓練本身 176 秒（[`kgrun_stage_*.json`](results/finetune/train-3564c9a/)，`train_summary.json` 的 train_runtime）。都在 Kaggle 免費額度內。
 
 流程（每一步的理由見 [D26–D32](docs/decisions.md)）：
 1. **依論文切分**（`paperrag ft split`）：test 就是 25 篇評測論文；train 120 篇、val 15 篇另外從 arXiv 搜尋（cs.CL / cs.IR、2019 年後、排除 survey）。清單鎖在 [`evals/finetune_split.yaml`](evals/finetune_split.yaml)，CI 檢查三組沒有交集。

@@ -156,9 +156,9 @@ query → BM25 + dense 各取 top 50 → RRF 融合 → cross-encoder 重排取 
 
   | 設定 | Recall@1/5/10 | MRR@10 |
   | --- | --- | --- |
-  | 原始 bge-small | 未測 | 未測 |
-  | 微調後 | 未測 | 未測 |
-  | 微調後 + reranker | 未測 | 未測 |
+  | 原始 bge-small | 見 README | 見 README |
+  | 微調後 | 見 README | 見 README |
+  | 微調後 + reranker | 見 README | 見 README |
 
   另外跑 **hybrid（BM25 + 微調）** 作為參考組。
 - **回傳 zip**：`finetune_results.zip`，內容為 metrics.json、訓練 log、config、split 清單。模型權重不放 zip；確認後再推到你的 Hugging Face 帳號，推之前會先問你。

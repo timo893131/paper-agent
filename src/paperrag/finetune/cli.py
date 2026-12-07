@@ -209,6 +209,26 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_compare(args: argparse.Namespace) -> int:
+    import json
+
+    from .compare import compare
+
+    base, other = Path(args.base), Path(args.other)
+    result = compare(base, other)
+    out = Path(args.out) if args.out else other / "compare_vs_base.json"
+    out.write_text(json.dumps(result, indent=1))
+    for name, r in result["configs"].items():
+        m = r["mrr@10"]
+        lo, hi = m["diff_ci95"]
+        print(
+            f"{name:24} MRR@10 {m['base']:.3f} -> {m['other']:.3f}  diff {m['diff']:+.3f} "
+            f"[{lo:+.3f}, {hi:+.3f}]  better {m['better']} / worse {m['worse']}"
+        )
+    print(f"wrote {out}")
+    return 0
+
+
 def cmd_bundle(args: argparse.Namespace) -> int:
     """Zip what comes back from Colab: metrics, configs, logs, data statistics and the
     generated queries (ids only, no paper text). Model weights are not included."""
@@ -282,6 +302,12 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     e.add_argument("--memory", action="store_true", help="embedded Qdrant, no Docker")
     e.add_argument("--index", action="store_true", help="(re)index the corpus first")
     e.set_defaults(func=cmd_evaluate)
+
+    c = ft.add_parser("compare", help="paired bootstrap of two retrieval runs")
+    c.add_argument("base", help="results dir of the base model")
+    c.add_argument("other", help="results dir of the fine-tuned model")
+    c.add_argument("--out", help="default: <other>/compare_vs_base.json")
+    c.set_defaults(func=cmd_compare)
 
     b = ft.add_parser("bundle", help="zip the results to send back from Colab")
     b.add_argument("--data", default=str(DATA_DIR))
