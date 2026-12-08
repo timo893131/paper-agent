@@ -12,7 +12,7 @@
 - **用數字做決定**：25 篇鎖定版本的論文、97 題評測集（含 15 題無解題）。切塊、檢索、拒答門檻、embedding 微調、Agent 都用同一套程式量測，結果檔全部進 repo。
 - **多步驟 Agent**：跨篇比較題交給 Agent。它會先查有哪些論文、再逐篇搜尋，有步數與 token 預算，一定會結束。
 - **看得見每一步**：每個問題和每次 Agent 執行都存成 trace，包含各步驟延遲、token、成本，以及被 API 限流而重試的次數與等待時間。
-- **換模型只改設定**：OpenAI、Anthropic、Ollama、任何 OpenAI 相容服務（例如 Groq 免費額度），tool calling 都經過同一層中性介面。
+- **換模型只改設定**：OpenAI、Anthropic、Ollama、任何 OpenAI 相容服務（例如 Groq 免費額度），tool calling 都經過同一層中性介面。實際用真實模型跑過的是 Groq（OpenAI 相容）；OpenAI、Anthropic、Ollama 用 mock HTTP 驗證送出與解析的格式，沒有用真實 key 跑過。
 
 ## 結果摘要
 
@@ -151,7 +151,7 @@ uv run paperrag eval report        # 由結果檔產生下方表格
 | test | 0.857 | 0.171 | 0.843 | 41／7 |
 
 觀察（題數不到 100，信賴區間大多重疊，以下只是方向，不是顯著差異）：
-- **只用 dense 在三種切塊下都最差**。bge-small 未經領域微調，這是階段 4 要改善的地方。
+- **只用 dense 在三種切塊下都最差**。bge-small 未經領域微調；階段 4 微調後 section 的 dense MRR@10 從 0.362 到 0.398，但不顯著（見 [Embedding 微調](#embedding-微調)）。
 - **混合檢索在三種切塊下的 Recall@5 與 MRR 都高於單獨的 BM25 或 dense**，延遲只多約 20 ms。
 - **reranker 對 section 切塊幫助最明顯**（Recall@10 0.732 → 0.813），對固定長度切塊則好壞參半：fixed512 的 Recall@10 最高（0.860），但 Recall@1 下降。一個**未驗證的假設**：這個 cross-encoder 最多讀 512 個 token（已確認 `max_length=512`），問題加上 512 token 的 chunk 會被截斷。
 - **reranker 是延遲的主要來源**：在 4 核 CPU 上重排 50 個候選，p50 約 1–2 秒。
@@ -336,7 +336,7 @@ uv run pytest
 
 ## 文件
 
-- [docs/decisions.md](docs/decisions.md)：每個設計決策、理由與出處（D1–D44）。
+- [docs/decisions.md](docs/decisions.md)：每個設計決策、理由與出處（D1–D45）。
 - [docs/interview-notes.md](docs/interview-notes.md)：面試筆記：架構白板版、重要數字與來源、常見追問、限制。
 - [docs/PLAN.md](docs/PLAN.md)：原始計畫。
 - [docs/eval-review.md](docs/eval-review.md)：評測題的自動檢查與人工抽查方法。
@@ -347,11 +347,12 @@ uv run pytest
 
 | 階段 | 內容 | PR |
 | --- | --- | --- |
-| 1 | 骨架：LLM provider 介面（OpenAI / Anthropic / Ollama / Fake）、FastAPI 串流、docker compose、CI | #3 |
-| 2 | RAG：arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索、cross-encoder rerank、引用與拒答、SSE 問答 | #4 |
-| 3 | 評測：25 篇論文、97 題、檢索指標與信賴區間、拒答門檻校準、回答品質（規則 + LLM judge）、OpenAI 相容 provider | #5 |
-| 4 | embedding 微調：依論文切分、合成問題、hard negative、Kaggle T4 訓練、成對 bootstrap 比較 | #6、#7 |
-| 5 | 多步驟 Agent：tool calling、預算、trace、SSE、與一般 RAG 同一套評分 | #8 |
-| 6 | 可觀測性（query log、HTTP 重試）、六頁介面、README、面試筆記 | 本 PR |
+| 1 | 骨架：LLM provider 介面（OpenAI / Anthropic / Ollama / Fake）、FastAPI 串流、docker compose、CI | [#3](https://github.com/timo893131/paper-agent/pull/3) |
+| 2 | RAG：arXiv 下載、逐頁解析、3 種切塊、Qdrant 混合檢索、cross-encoder rerank、引用與拒答、SSE 問答 | [#4](https://github.com/timo893131/paper-agent/pull/4) |
+| 3 | 評測：25 篇論文、97 題、檢索指標與信賴區間、拒答門檻校準、回答品質（規則 + LLM judge）、OpenAI 相容 provider | [#5](https://github.com/timo893131/paper-agent/pull/5) |
+| 4 | embedding 微調：依論文切分、合成問題、hard negative、Kaggle T4 訓練、成對 bootstrap 比較 | [#6](https://github.com/timo893131/paper-agent/pull/6)、[#7](https://github.com/timo893131/paper-agent/pull/7) |
+| 5 | 多步驟 Agent：tool calling、預算、trace、SSE、與一般 RAG 同一套評分 | [#8](https://github.com/timo893131/paper-agent/pull/8) |
+| 6 | 可觀測性（query log、HTTP 重試）、六頁介面、README、面試筆記 | [#9](https://github.com/timo893131/paper-agent/pull/9) |
+| 收尾 | 驗收：錯誤訊息遮掉帳號 id、README 連到 HF 上的微調模型 | [#10](https://github.com/timo893131/paper-agent/pull/10) |
 
 2025 年的第一版保留在 [legacy/](legacy/)。

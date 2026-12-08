@@ -1,4 +1,6 @@
-# Paper Agent v2 升級計畫（待確認）
+# Paper Agent v2 升級計畫
+
+> 這是開工前的原始計畫，保留作為紀錄。實際做法與結果以 [README](../README.md) 和 [decisions.md](decisions.md) 為準，主要差異：微調改在 Kaggle T4 跑（Colab notebook 保留為備用，D33）、介面做成六頁、沒有做 GIF、階段 4 拆成 PR #6 與 #7、另有收尾 PR #10。
 
 > 狀態：**已確認**（全部採用建議：Qdrant、重寫 Streamlit、`claude-opus-5-5`、由 Claude 撰寫候選題、舊版移到 `legacy/`）。
 > 本文件裡的時間都是**預估**；評測、微調、延遲的數字一律等實際跑出結果檔才寫進 README，還沒跑的標「未測」。
