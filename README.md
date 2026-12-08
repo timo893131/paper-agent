@@ -237,6 +237,7 @@ judge 預設是 `qwen/qwen3.8-27b`（`--judge-model` 可改），刻意和生成
 - **加上 reranker 後完全沒有差別**：reranker 從混合檢索的前 50 名重新排序。微調改變了部分題目前 50 名裡的候選（`per_question.jsonl` 中 261 列有 69 列排序不同），但相關段落都仍在前 50 名內、reranker 給的名次也相同，所以指標一樣。對這個系統的最終檢索品質來說，**微調沒有帶來可量測的改善**；它的價值在不用 reranker、需要低延遲的情境（dense p50 約 12 ms，加 reranker 約 280 ms，見 metrics.json）。
 - **可重現性**：Kaggle 上用原始模型跑出的 12 組設定中，11 組和階段 3 在 Qdrant 伺服器上的結果完全相同，只有 fixed256/hybrid 差 0.012（GPU 與 CPU 的浮點差異造成 RRF 同分順序不同）。
 - **成本**：產生資料 18 分鐘、訓練加評測 12 分鐘，訓練本身 176 秒（[`kgrun_stage_*.json`](results/finetune/train-3564c9a/)，`train_summary.json` 的 train_runtime）。都在 Kaggle 免費額度內。
+- **模型下載**：微調後的權重在 Hugging Face：[`timo893131/bge-small-en-v1.5-paperrag`](https://huggingface.co/timo893131/bge-small-en-v1.5-paperrag)。系統預設仍用原始模型（理由見上）；要試微調版，設 `EMBEDDING_MODEL=timo893131/bge-small-en-v1.5-paperrag`，再用 `paperrag ingest --force <arXiv id>` 重建索引（向量存在以模型命名的另一個 collection，不會和原始模型混用；不加 `--force` 會因為論文已在目錄中而跳過）。
 
 流程（每一步的理由見 [D26–D32](docs/decisions.md)）：
 1. **依論文切分**（`paperrag ft split`）：test 就是 25 篇評測論文；train 120 篇、val 15 篇另外從 arXiv 搜尋（cs.CL / cs.IR、2019 年後、排除 survey）。清單鎖在 [`evals/finetune_split.yaml`](evals/finetune_split.yaml)，CI 檢查三組沒有交集。

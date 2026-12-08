@@ -76,6 +76,15 @@ class _ThinkFilter:
         return rest
 
 
+_ORG_ID = re.compile(r"\borg_[A-Za-z0-9]+")
+
+
+def _redact(exc: Exception) -> str:
+    """Error text without account ids: Groq puts the organization id in 429
+    messages, and these messages end up in saved traces."""
+    return _ORG_ID.sub("org_<redacted>", str(exc))
+
+
 class OpenAICompatibleProvider:
     name = "openai_compatible"
 
@@ -188,7 +197,7 @@ class OpenAICompatibleProvider:
         )
 
     def _failed(self, exc: Exception, stats: http_stats.CallStats) -> LLMError:
-        err = LLMError(f"{self.name} request failed: {exc}")
+        err = LLMError(f"{self.name} request failed: {_redact(exc)}")
         err.http = stats.to_dict()
         return err
 
@@ -208,7 +217,7 @@ class OpenAICompatibleProvider:
         try:
             yield from self._stream(messages, max_tokens)
         except openai.APIError as exc:
-            raise LLMError(f"{self.name} request failed: {exc}") from exc
+            raise LLMError(f"{self.name} request failed: {_redact(exc)}") from exc
 
     def _stream(self, messages, max_tokens=None) -> Iterator[StreamEvent]:
         params = self._request(messages, None, max_tokens)

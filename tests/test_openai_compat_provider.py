@@ -240,3 +240,18 @@ def test_a_failed_call_carries_its_http_attempts():
     with pytest.raises(LLMError) as info:
         list(p.stream([Message(role="user", content="hi")]))
     assert info.value.http["attempts"] == 3
+
+
+def test_error_messages_drop_the_account_org_id():
+    # Groq names the organization in 429 messages, and errors are saved in traces.
+    msg = "Rate limit reached for model `m` in organization `org_01abc9xyz` service tier"
+
+    def handler(request):
+        return httpx2.Response(429, json={"error": {"message": msg}})
+
+    p = make(handler)
+    for call in (p.complete, lambda m: list(p.stream(m))):
+        with pytest.raises(LLMError) as info:
+            call([Message(role="user", content="hi")])
+        assert "org_01abc9xyz" not in str(info.value)
+        assert "org_<redacted>" in str(info.value)
