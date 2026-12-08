@@ -262,3 +262,9 @@
   - `search_papers` 遇到沒有索引的 id 時直接回錯誤，指出是哪些 id，並提示用 `list_papers` 查。
   - 錯誤訊息與 system prompt 只提這次執行有提供的工具。關閉 ingest 時，prompt 改說「這次執行不能加入論文」。
 - **對既有結果的影響**：階段 5 的 Agent 評測是在關閉 ingest 的情況下跑的，當時的 prompt 仍提到 `ingest_paper`。這次修改會改變評測時的 prompt，但**沒有重跑評測，影響未測**。README 的 Agent 結果仍是舊 prompt 的結果。
+
+### D45. 錯誤訊息不留帳號識別資訊
+- **發現**：驗收時掃描 repo，3 個已 commit 的 Agent trace 檔中，Groq 的 429 錯誤訊息包含帳號的 organization id。它不是金鑰，但屬於帳號識別資訊，而 trace 會存進 query log 與結果檔。
+- **決定**：
+  - OpenAI 相容 provider 產生錯誤訊息時，把 `org_…` 換成 `org_<redacted>`，有測試覆蓋。
+  - 那 3 個檔案用新 commit 遮掉同樣的字串，其他內容不變。依專案規則不改寫 git 歷史，所以舊 commit 裡仍查得到原值。

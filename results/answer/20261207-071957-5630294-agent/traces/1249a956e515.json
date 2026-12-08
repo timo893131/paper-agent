@@ -28,7 +28,7 @@
    "output": {},
    "usage": null,
    "cost_usd": null,
-   "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95xfts3e139rczvcfqnc790` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing"
+   "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing"
   },
   {
    "index": 2,
@@ -42,7 +42,7 @@
    "output": {},
    "usage": null,
    "cost_usd": null,
-   "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95xfts3e139rczvcfqnc790` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing"
+   "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing"
   }
  ],
  "status": "error",
@@ -52,7 +52,7 @@
  "invalid_citations": [],
  "budget_exhausted": false,
  "latency_ms": 112.2,
- "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95xfts3e139rczvcfqnc790` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+ "error": "openai_compatible request failed: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199637, Requested 807. Please try again in 3m11.808s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
  "totals": {
   "llm_calls": 2,
   "tool_calls": 0,
