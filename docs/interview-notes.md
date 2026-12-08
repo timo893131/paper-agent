@@ -41,7 +41,7 @@ Agent：模型自己決定呼叫 list_papers / search_papers / search_arxiv / in
 | Agent：比較題 test 5 題 | 一般 RAG 0 題正確、3 題拒答；Agent 2 題正確、1 題拒答 | `results/answer/20261207-071957-5630294-agent/per_question.jsonl` 與階段 3 的 `per_question.jsonl` |
 | Agent 的代價 | 每題 4.7k–19k 輸入 token、30–89 秒 | 同上 |
 
-**還沒量的（未測）**：Agent 在單篇題與無解題上的表現；dev 題 q081；人工校驗 judge；HTTP 重試在評測中佔了多少延遲（D41 之後才開始記錄，評測還沒重跑）。
+**還沒量的（未測）**：Agent 在單篇題與無解題上的表現；dev 題 q081；D44 修改後的 Agent 表現；人工校驗 judge；HTTP 重試在評測中佔了多少延遲（D41 之後才開始記錄，評測還沒重跑）。
 
 ## 4. 可能被問的問題
 
@@ -96,7 +96,7 @@ judge 刻意用和生成模型不同家族的模型（qwen 對 gpt-oss），另�
 ### Agent
 
 **Q：為什麼不用 LangGraph？**
-需要的只是「呼叫工具、執行、回傳結果」的迴圈加上預算，約 200 行。自己寫才能做到：換供應商、每一步存進 trace、用腳本化的假模型做確定性測試（D35）。
+需要的只是「呼叫工具、執行、回傳結果」的迴圈加上預算，核心迴圈 `agent/loop.py` 約 260 行（不含註解與空行）。自己寫才能做到：換供應商、每一步存進 trace、用腳本化的假模型做確定性測試（D35）。
 
 **Q：怎麼避免 Agent 跑不停？**
 三種預算：模型呼叫次數、工具呼叫次數、總 token。用完時最後一次呼叫不提供工具，所以一定以答案或拒答結束。模型偶爾產生格式壞掉的工具呼叫（Groq 回 400），會重試一次。
@@ -105,7 +105,7 @@ judge 刻意用和生成模型不同家族的模型（qwen 對 gpt-oss），另�
 只在比較題上量過。test 5 題：一般 RAG 0 題正確、3 題拒答；Agent 2 題正確、1 題拒答。但 5 題的信賴區間是 0 到 1，只能說方向一致。而且不是每題都變好：q076 一般 RAG 答出部分，Agent 反而拒答。代價是每題多用數倍 token，延遲 30–89 秒。我的結論是用路由：比較題才用 Agent。
 
 **Q：trace 實際幫你找到什麼問題？**
-一次 demo 執行中，模型把 DPR 的 arXiv id 記錯（2004.08909，正確是 2004.04906）。搜尋一個沒有索引的 id 時，工具原本靜靜地回傳 0 筆，模型就換說法又搜了三次，把預算用完。在 Traces 頁上一眼就看得出來：三個「0 passages」的步驟。現在工具會直接回錯誤，指出哪些 id 沒有索引，並提示先用 `list_papers` 查。修完再跑一次，又看到下一個問題：錯誤訊息和 system prompt 都提到 `ingest_paper`，但那次執行沒有開放這個工具，模型照樣去呼叫，被 Groq 以 400 拒絕兩次。所以現在只提這次執行真的有的工具（D44）。教訓是：工具的錯誤訊息也是 prompt 的一部分。這個修改發生在 Agent 評測之後，對評測結果的影響未測。同一批 trace 也顯示：免費額度被限流時，一次呼叫可以在重試上等超過 40 秒（HTTP 重試記錄，D41）。
+一次 demo 執行中，模型把 DPR 的 arXiv id 記錯（2004.08909，正確是 2004.04906）。搜尋一個沒有索引的 id 時，工具原本靜靜地回傳 0 筆，模型就換說法又搜了三次，把預算用完。在 Traces 頁上一眼就看得出來：三個「0 passages」的步驟。現在工具會直接回錯誤，指出哪些 id 沒有索引，並提示先用 `list_papers` 查。修完再跑一次，又看到下一個問題：錯誤訊息和 system prompt 都提到 `ingest_paper`，但那次執行沒有開放這個工具，模型照樣去呼叫，被 Groq 以 400 拒絕兩次。所以現在只提這次執行真的有的工具（D44）。教訓是：工具的錯誤訊息也是 prompt 的一部分。這個修改發生在 Agent 評測之後，對評測結果的影響未測。同一天的 query log 也顯示限流有多常見：最近 10 次 Agent 執行中有 8 次被限流（`docs/screenshots/traces-log.png`；query log 在本機 Postgres，沒有進 repo）。
 
 **Q：怎麼避免調 prompt 時作弊？**
 沿用階段 3 的 dev/test 切分。只看 dev 的 5 題調 prompt，test 的 5 題在 prompt 定案後只跑一次（D39）。
@@ -131,10 +131,13 @@ judge 刻意用和生成模型不同家族的模型（qwen 對 gpt-oss），另�
 - Agent 在單篇題與無解題上未測；比較好的做法可能是依問題類型路由。
 - reranker 截斷長 chunk 的假設沒有驗證。
 - 免費額度造成延遲數字不代表模型本身的速度。
+- 用真實模型跑過的只有 Groq（OpenAI 相容 provider）。OpenAI、Anthropic、Ollama 的轉接層只用 mock HTTP 驗證送出與解析的格式，沒有用真實 key 或模型跑過（D7）。
 
 ## 6. 兩分鐘 demo 腳本
 
-1. `docker compose up`，打開 http://localhost:8501。
+事前準備（不算在兩分鐘內）：`.env` 設好真實 LLM（例如 Groq）與 `REFUSAL_MIN_SCORE=3.6887`；`docker compose up` 後在 Papers 頁加入要示範的論文（至少 DPR `2004.04906v3` 與 Contriever `2112.09118v4`；兩篇都拿 BM25 當基準）。預設的 fake provider 只會摘錄段落，Agent 示範需要真實模型。
+
+1. 打開 http://localhost:8501。
 2. **Ask**：問一個單篇問題，例如 DPR 的訓練 batch size。指出串流、引用到頁碼、展開來源原文、caption 裡的延遲與 token。
 3. 問一個語料裡沒有的問題，展示檢索層拒答（不花 LLM token）。
 4. **Agent**：問比較題，例如 DPR 與 Contriever 和 BM25 的比較。指出每一步即時出現，以及最後的引用。
